@@ -1,6 +1,8 @@
 services:
   maternalcare:
-    build: .
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
     ports:
       - "${PORT:-3000}:3000"
     environment:

@@ -13,7 +13,9 @@ function persist() {
 }
 
 async function initDatabase() {
-  const SQL = await initSqlJs();
+  const SQL = await initSqlJs({
+    locateFile: (file) => path.join(process.cwd(), "node_modules", "sql.js", "dist", file)
+  });
 
   if (fs.existsSync(databasePath)) {
     database = new SQL.Database(fs.readFileSync(databasePath));

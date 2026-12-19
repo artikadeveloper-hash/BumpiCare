@@ -5,6 +5,7 @@ let app;
 
 module.exports = async function handler(request, response) {
   if (!app) {
+    process.env.DATABASE_PATH = "/tmp/maternalcare.db";
     await initDatabase();
     app = createApp();
   }
