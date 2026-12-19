@@ -8,6 +8,7 @@ Aplikasi pemantauan kehamilan dengan frontend statis, REST API, SQLite, dan konf
 frontend/       Tampilan, CSS, dan pemanggilan API
 backend/        Route, controller, dan logika risiko
 database/       Schema dan penyimpanan SQLite
+supabase/       Migration schema PostgreSQL untuk Supabase
 server/         Entry point Express
 Dockerfile      Build image produksi
 docker-compose.yml  Menjalankan aplikasi dan volume database
@@ -48,3 +49,26 @@ docker compose up --build
 ```
 
 Database disimpan pada Docker volume `maternalcare-data`, sehingga tidak hilang saat container dibuat ulang.
+
+## Supabase
+
+1. Buka project Supabase BumpiCare.
+2. Masuk ke **SQL Editor**.
+3. Jalankan file [supabase/migrations/20261219000000_initial_maternalcare.sql](supabase/migrations/20261219000000_initial_maternalcare.sql).
+
+Migration membuat:
+
+- Profil pengguna dengan peran `ibu`, `bidan`, atau `admin`.
+- Data ibu hamil dan data kehamilan.
+- Riwayat pemeriksaan bulanan.
+- Hasil deteksi risiko.
+- Jadwal ANC.
+- Index, relasi, trigger `updated_at`, dan Row Level Security.
+
+Untuk menjadikan akun sebagai bidan atau admin, ubah peran melalui SQL Editor setelah akun memiliki profil:
+
+```sql
+update public.profiles
+set role = 'bidan'
+where id = 'UUID_USER_SUPABASE';
+```
