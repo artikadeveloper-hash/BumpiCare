@@ -294,3 +294,20 @@ document.querySelector("#anc-form [name='hpht']").addEventListener("change", (ev
 document.querySelector("#register-form [name='hpht']").addEventListener("change", (event) => {
   document.querySelector("#register-form [name='hpl']").value = calculatePregnancy(event.target.value).hpl;
 });
+
+const mobileMenuButton = document.getElementById("mobile-menu-button");
+const sidebar = document.getElementById("sidebar");
+
+mobileMenuButton.addEventListener("click", () => {
+  sidebar.classList.toggle("open");
+  mobileMenuButton.setAttribute(
+    "aria-label",
+    sidebar.classList.contains("open") ? "Tutup menu" : "Buka menu"
+  );
+});
+
+document.querySelectorAll(".sidebar-menu button").forEach((button) => {
+  button.addEventListener("click", () => {
+    sidebar.classList.remove("open");
+  });
+});

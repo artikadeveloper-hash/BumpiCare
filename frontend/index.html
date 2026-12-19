@@ -12,6 +12,7 @@
 </head>
 <body>
   <div id="app-wrapper" class="no-sidebar">
+    <button id="mobile-menu-button" class="mobile-menu-button" type="button" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
         <i class="fa-solid fa-shield-heart"></i>
@@ -36,22 +37,60 @@
     <main class="main-content">
       <div class="app-container">
         <section id="role" class="slide active">
-          <div class="center-screen">
-            <div class="brand-hero">
-              <i class="fa-solid fa-shield-heart"></i>
-              <h1>MaternalCare Pro</h1>
-              <p>Sistem Pemantauan Ibu Hamil & Rekam Medis Bidan</p>
+          <div class="public-page">
+            <nav class="public-nav">
+              <button class="brand-button" type="button" data-slide="role">
+                <i class="fa-solid fa-baby"></i>
+                <span>MamiCare</span>
+              </button>
+              <div class="public-nav-links">
+                <button type="button" data-login-slide="mother-login">Beranda</button>
+                <button type="button" data-login-slide="mother-login">Program Kehamilan</button>
+                <button type="button" data-login-slide="bidan-login">Portal Bidan</button>
+                <button type="button" data-login-slide="mother-login">Artikel</button>
+              </div>
+              <div class="public-nav-actions">
+                <button type="button" class="nav-login" data-login-slide="mother-login">Masuk</button>
+                <button type="button" class="nav-primary" data-login-slide="mother-login">Mulai Sekarang</button>
+              </div>
+            </nav>
+
+            <div class="hero">
+              <div class="hero-copy">
+                <span class="eyebrow"><i class="fa-solid fa-heart-pulse"></i> Pendamping kehamilan digital</span>
+                <h1>Teman Setia Perjalanan Kehamilan Anda</h1>
+                <p>Pantau perkembangan janin setiap minggu, konsultasi dengan tenaga kesehatan, dan dapatkan panduan perawatan untuk ibu dan buah hati.</p>
+                <div class="hero-actions">
+                  <button class="nav-primary" type="button" data-login-slide="mother-login">Mulai Pantau Kehamilan</button>
+                  <button class="nav-outline" type="button" data-login-slide="bidan-login"><i class="fa-solid fa-user-nurse"></i> Portal Bidan</button>
+                </div>
+                <div class="hero-trust">
+                  <span><i class="fa-solid fa-user-doctor"></i> <strong>100+</strong> Tenaga Kesehatan</span>
+                  <span><i class="fa-solid fa-calendar-check"></i> <strong>Tracker</strong> Perkembangan Mingguan</span>
+                </div>
+              </div>
+              <div class="hero-media">
+                <img src="/assets/pregnancy-hero.jpg" alt="Pasangan ibu hamil dan pendampingnya">
+                <div class="floating-card floating-week">
+                  <i class="fa-solid fa-calendar-days"></i>
+                  <div><span>Usia kehamilan</span><strong>Pantau mingguan</strong></div>
+                </div>
+                <div class="floating-card floating-heart">
+                  <i class="fa-solid fa-heart"></i>
+                  <div><span>Detak jantung</span><strong>Pemantauan Rutin</strong></div>
+                </div>
+              </div>
             </div>
-            <button class="role-btn role-btn-ibu" data-login-slide="mother-login">
-              <i class="fa-solid fa-person-pregnant"></i>
-              <div><span class="role-title">Ibu Hamil</span><span class="role-sub">Masuk untuk memantau kehamilan</span></div>
-              <i class="fa-solid fa-chevron-right"></i>
-            </button>
-            <button class="role-btn role-btn-petugas" data-login-slide="bidan-login">
-              <i class="fa-solid fa-user-nurse"></i>
-              <div><span class="role-title">Tenaga Kesehatan</span><span class="role-sub">Portal registrasi dan pemeriksaan bidan</span></div>
-              <i class="fa-solid fa-chevron-right"></i>
-            </button>
+
+            <section class="feature-section">
+              <h2>Fitur Unggulan untuk Ibu Hamil</h2>
+              <div class="feature-grid">
+                <article><i class="fa-solid fa-baby"></i><h3>Pelacak Janin Mingguan</h3><p>Monitor perkembangan dan setiap milestone kehamilan.</p></article>
+                <article><i class="fa-solid fa-stethoscope"></i><h3>Konsultasi 24/7</h3><p>Akses layanan bidan dan tenaga kesehatan kapan saja.</p></article>
+                <article><i class="fa-solid fa-calendar-check"></i><h3>Jadwal Kontrol & Vitamin</h3><p>Jangan lewatkan pemeriksaan dan konsumsi vitamin.</p></article>
+                <article><i class="fa-solid fa-heart-pulse"></i><h3>Nutrisi & Senam Hamil</h3><p>Panduan nutrisi, aktivitas aman, dan wellness harian.</p></article>
+              </div>
+            </section>
           </div>
         </section>
 
