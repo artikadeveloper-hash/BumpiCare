@@ -195,6 +195,24 @@ alter table public.checkups enable row level security;
 alter table public.risk_assessments enable row level security;
 alter table public.anc_appointments enable row level security;
 
+drop policy if exists "profiles_select_own_or_staff" on public.profiles;
+drop policy if exists "profiles_update_own" on public.profiles;
+drop policy if exists "patients_staff_all" on public.patients;
+drop policy if exists "patients_select_own" on public.patients;
+drop policy if exists "patients_update_own" on public.patients;
+drop policy if exists "patients_insert_own" on public.patients;
+drop policy if exists "pregnancies_staff_all" on public.pregnancies;
+drop policy if exists "pregnancies_select_own" on public.pregnancies;
+drop policy if exists "pregnancies_insert_own" on public.pregnancies;
+drop policy if exists "pregnancies_update_own" on public.pregnancies;
+drop policy if exists "checkups_staff_all" on public.checkups;
+drop policy if exists "checkups_select_own" on public.checkups;
+drop policy if exists "checkups_insert_own" on public.checkups;
+drop policy if exists "risk_staff_all" on public.risk_assessments;
+drop policy if exists "risk_select_own" on public.risk_assessments;
+drop policy if exists "anc_staff_all" on public.anc_appointments;
+drop policy if exists "anc_select_own" on public.anc_appointments;
+
 create policy "profiles_select_own_or_staff"
 on public.profiles for select
 to authenticated
