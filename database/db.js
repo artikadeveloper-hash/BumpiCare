@@ -1,0 +1,67 @@
+const fs = require("fs");
+const path = require("path");
+const initSqlJs = require("sql.js");
+
+const databasePath = process.env.DATABASE_PATH ||
+  path.join(__dirname, "maternalcare.db");
+
+let database;
+
+function persist() {
+  fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+  fs.writeFileSync(databasePath, Buffer.from(database.export()));
+}
+
+async function initDatabase() {
+  const SQL = await initSqlJs();
+
+  if (fs.existsSync(databasePath)) {
+    database = new SQL.Database(fs.readFileSync(databasePath));
+  } else {
+    database = new SQL.Database();
+  }
+
+  const schemaPath = path.join(__dirname, "schema.sql");
+  database.run(fs.readFileSync(schemaPath, "utf8"));
+  persist();
+
+  return database;
+}
+
+function run(sql, params = []) {
+  database.run(sql, params);
+  persist();
+  return database.exec("SELECT last_insert_rowid() AS id")[0].values[0][0];
+}
+
+function get(sql, params = []) {
+  const statement = database.prepare(sql, params);
+  if (!statement.step()) {
+    statement.free();
+    return null;
+  }
+
+  const row = objectFromStatement(statement);
+  statement.free();
+  return row;
+}
+
+function all(sql, params = []) {
+  const statement = database.prepare(sql, params);
+  const rows = [];
+
+  while (statement.step()) {
+    rows.push(objectFromStatement(statement));
+  }
+
+  statement.free();
+  return rows;
+}
+
+function objectFromStatement(statement) {
+  const columns = statement.getColumnNames();
+  const values = statement.get();
+  return Object.fromEntries(columns.map((column, index) => [column, values[index]]));
+}
+
+module.exports = { initDatabase, run, get, all, persist };

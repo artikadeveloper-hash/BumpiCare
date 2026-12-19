@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MaternalCare Pro</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div id="app-wrapper" class="no-sidebar">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-shield-heart"></i>
+        <h2>MaternalCare Pro</h2>
+      </div>
+      <div class="sidebar-user">
+        <i class="fa-solid fa-circle-user"></i>
+        <div><h4 id="sidebar-name">Pengguna</h4><p id="sidebar-role">Peran</p></div>
+      </div>
+      <nav class="sidebar-menu">
+        <button id="menu-dash" class="menu-item-ibu" data-slide="dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></button>
+        <button class="menu-item-ibu" data-slide="profile"><i class="fa-solid fa-user-pen"></i><span>Jurnal Data Diri</span></button>
+        <button class="menu-item-ibu" data-slide="anc"><i class="fa-solid fa-calendar-check"></i><span>Jadwal ANC Ibu</span></button>
+        <button class="menu-item-ibu" data-slide="checkups"><i class="fa-solid fa-stethoscope"></i><span>Riwayat Bulanan</span></button>
+        <button class="menu-item-ibu" data-slide="charts"><i class="fa-solid fa-chart-line"></i><span>Grafik Perkembangan</span></button>
+        <button class="menu-item-ibu" data-slide="risk"><i class="fa-solid fa-triangle-exclamation"></i><span>Deteksi Risiko</span></button>
+        <button class="menu-item-bidan" data-slide="bidan"><i class="fa-solid fa-user-nurse"></i><span>Daftar Pasien Bidan</span></button>
+      </nav>
+      <button class="btn-logout" id="logout-button"><i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span></button>
+    </aside>
+
+    <main class="main-content">
+      <div class="app-container">
+        <section id="role" class="slide active">
+          <div class="center-screen">
+            <div class="brand-hero">
+              <i class="fa-solid fa-shield-heart"></i>
+              <h1>MaternalCare Pro</h1>
+              <p>Sistem Pemantauan Ibu Hamil & Rekam Medis Bidan</p>
+            </div>
+            <button class="role-btn role-btn-ibu" data-login-slide="mother-login">
+              <i class="fa-solid fa-person-pregnant"></i>
+              <div><span class="role-title">Ibu Hamil</span><span class="role-sub">Masuk untuk memantau kehamilan</span></div>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button class="role-btn role-btn-petugas" data-login-slide="bidan-login">
+              <i class="fa-solid fa-user-nurse"></i>
+              <div><span class="role-title">Tenaga Kesehatan</span><span class="role-sub">Portal registrasi dan pemeriksaan bidan</span></div>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </section>
+
+        <section id="mother-login" class="slide">
+          <div class="center-screen narrow">
+            <h1>Jurnal Ibu Hamil</h1>
+            <div class="card">
+              <label>Nama Lengkap Ibu Hamil<input id="mother-name" type="text" placeholder="Nama lengkap Anda"></label>
+              <label>Nama Lengkap Suami<input id="husband-name" type="text" placeholder="Nama lengkap suami"></label>
+              <button class="btn" id="mother-login-button">Masuk sebagai Ibu Hamil</button>
+            </div>
+            <button class="btn-back-role" data-slide="role">Kembali ke Pilihan Peran</button>
+          </div>
+        </section>
+
+        <section id="bidan-login" class="slide">
+          <div class="center-screen narrow">
+            <h1>Portal Bidan</h1>
+            <div class="card">
+              <label>Email Bidan<input id="bidan-email" type="email" value="bidan@gmail.com"></label>
+              <label>Password<input id="bidan-password" type="password" value="123456"></label>
+              <button class="btn btn-petugas" id="bidan-login-button">Masuk sebagai Bidan</button>
+            </div>
+            <button class="btn-back-role" data-slide="role">Kembali ke Pilihan Peran</button>
+          </div>
+        </section>
+
+        <section id="dashboard" class="slide">
+          <div class="header mother-header"><h2>Buku Kesehatan Ibu Hamil</h2><p id="lblDashName">Halo, Ibu</p></div>
+          <div class="card">
+            <h3>Menu Jurnal Kehamilan Ibu</h3>
+            <div class="menu-grid">
+              <button class="menu-item" data-slide="checkups"><i class="fa-solid fa-stethoscope"></i><span>Riwayat Bulanan</span></button>
+              <button class="menu-item" data-slide="charts"><i class="fa-solid fa-chart-line"></i><span>Grafik Perkembangan</span></button>
+              <button class="menu-item" data-slide="risk"><i class="fa-solid fa-triangle-exclamation"></i><span>Deteksi Risiko</span></button>
+              <button class="menu-item" data-slide="profile"><i class="fa-solid fa-user-check"></i><span>Profil Lengkap Ibu</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section id="profile" class="slide">
+          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Jurnal Data Diri</h2></div>
+          <form id="profile-form" class="card">
+            <div class="row">
+              <label>Nama Lengkap Ibu<input name="mother_name" required></label>
+              <label>Nama Suami<input name="husband_name"></label>
+            </div>
+            <div class="row">
+              <label>NIK<input name="nik" inputmode="numeric"></label>
+              <label>Tanggal Lahir<input name="birth_date" type="date"></label>
+            </div>
+            <label>Alamat Lengkap<textarea name="address" rows="2"></textarea></label>
+            <div class="row">
+              <label>No. HP<input name="phone"></label>
+              <label>Golongan Darah<select name="blood_type"><option>A</option><option>B</option><option>AB</option><option>O</option></select></label>
+            </div>
+            <div class="row">
+              <label>Riwayat Alergi<input name="allergies" placeholder="- jika tidak ada"></label>
+              <label>Riwayat Penyakit<input name="previous_diseases" placeholder="- jika tidak ada"></label>
+            </div>
+            <button class="btn" type="submit">Simpan Data Diri</button>
+          </form>
+        </section>
+
+        <section id="anc" class="slide">
+          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Jadwal ANC</h2></div>
+          <form id="anc-form" class="card">
+            <div class="row">
+              <label>HPHT<input name="hpht" type="date" required></label>
+              <label>HPL (otomatis)<input name="hpl" type="date" readonly></label>
+            </div>
+            <label>Usia kehamilan<input name="pregnancy_age" readonly></label>
+            <div class="row">
+              <label>Gravida<input name="gravida" type="number" min="1"></label>
+              <label>Para<input name="para" type="number" min="0"></label>
+            </div>
+            <button class="btn" type="submit">Simpan Data Kehamilan</button>
+          </form>
+        </section>
+
+        <section id="checkups" class="slide">
+          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Pemeriksaan Bulanan</h2></div>
+          <form id="checkup-form" class="card">
+            <h3>Data Pemeriksaan</h3>
+            <div class="row">
+              <label>Berat Badan (kg)<input name="weight" type="number" step="0.1"></label>
+              <label>Tensi<input name="blood_pressure" placeholder="120/80"></label>
+            </div>
+            <div class="row">
+              <label>Kadar Gula<input name="blood_sugar" type="number" step="0.1"></label>
+              <label>Hemoglobin<input name="hemoglobin" type="number" step="0.1"></label>
+            </div>
+            <div class="row">
+              <label>Trimester<select name="trimester"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+              <label>Aktivitas Fisik<select name="active_activity"><option>Ya</option><option>Tidak</option></select></label>
+            </div>
+            <div class="row">
+              <label>Posisi Janin<select name="fetus_position"><option>Normal/Kepala</option><option>Sungsang</option><option>Melintang</option></select></label>
+              <label>Pergerakan Janin<select name="fetus_movement"><option>Aktif (&gt;10x/hari)</option><option>Kurang</option><option>Tidak Terasa</option></select></label>
+            </div>
+            <div class="row">
+              <label>Edema<select name="edema"><option>Tidak Ada</option><option>Ringan (Kaki/Tangan)</option><option>Parah (Wajah/Seluruh)</option></select></label>
+              <label>Rutin Vitamin<select name="vitamins"><option>Ya</option><option>Tidak</option></select></label>
+            </div>
+            <label>Keluhan<textarea name="complaints" rows="2"></textarea></label>
+            <label>Penanganan<textarea name="treatment" rows="2"></textarea></label>
+            <button class="btn" type="submit">Simpan Pemeriksaan</button>
+          </form>
+          <div class="card"><h3>Riwayat Pemeriksaan</h3><div id="checkup-history"></div></div>
+        </section>
+
+        <section id="charts" class="slide">
+          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Grafik Perkembangan</h2></div>
+          <div class="card"><h3>Tensi Darah</h3><canvas id="chart-tensi" height="220"></canvas></div>
+          <div class="card"><h3>Berat Badan</h3><canvas id="chart-weight" height="220"></canvas></div>
+        </section>
+
+        <section id="risk" class="slide">
+          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Deteksi Risiko</h2></div>
+          <div id="risk-output" class="card">Memuat hasil deteksi...</div>
+        </section>
+
+        <section id="bidan" class="slide">
+          <div class="header mother-header bidan-header"><h2>Dashboard Utama Bidan</h2><p>Manajemen & Rekam Medis Ibu Hamil</p></div>
+          <div class="stats-row">
+            <div class="card stat-card"><i class="fa-solid fa-person-pregnant"></i><div><strong id="bidan-total">0</strong><span>Total Ibu Terdaftar</span></div></div>
+            <div class="card stat-card risk-card"><i class="fa-solid fa-circle-exclamation"></i><div><strong id="bidan-risk">0</strong><span>Pasien Risiko Tinggi</span></div></div>
+          </div>
+          <button class="btn btn-petugas" id="toggle-register">Registrasi Ibu Hamil Baru</button>
+          <form id="register-form" class="card" style="display:none">
+            <h3>Registrasi Pasien Baru</h3>
+            <div class="row">
+              <label>Nama Ibu *<input name="mother_name" required></label>
+              <label>Nama Suami *<input name="husband_name" required></label>
+            </div>
+            <div class="row">
+              <label>NIK<input name="nik" required></label>
+              <label>No. HP<input name="phone" required></label>
+            </div>
+            <div class="row">
+              <label>Tanggal Lahir<input name="birth_date" type="date"></label>
+              <label>Golongan Darah<select name="blood_type"><option>A</option><option>B</option><option>AB</option><option>O</option></select></label>
+            </div>
+            <label>Alamat<input name="address" required></label>
+            <div class="row">
+              <label>Riwayat Alergi<input name="allergies" placeholder="-"></label>
+              <label>Riwayat Penyakit<input name="previous_diseases" placeholder="-"></label>
+            </div>
+            <div class="row">
+              <label>HPHT<input name="hpht" type="date" required></label>
+              <label>HPL<input name="hpl" type="date" readonly></label>
+            </div>
+            <div class="row">
+              <label>Gravida<input name="gravida" type="number" min="1" required></label>
+              <label>Para<input name="para" type="number" min="0" required></label>
+            </div>
+            <button class="btn btn-petugas" type="submit">Simpan Data Pasien</button>
+          </form>
+          <div class="card">
+            <label>Cari Nama atau NIK<input id="patient-search" type="search" placeholder="Cari pasien..."></label>
+            <h3>Daftar Pasien</h3>
+            <div id="patient-list"></div>
+          </div>
+          <div id="patient-detail" class="card" style="display:none"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

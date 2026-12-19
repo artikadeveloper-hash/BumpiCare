@@ -1,0 +1,16 @@
+services:
+  maternalcare:
+    build: .
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - PORT=3000
+      - BIDAN_EMAIL=${BIDAN_EMAIL:-bidan@gmail.com}
+      - BIDAN_PASSWORD=${BIDAN_PASSWORD:-123456}
+      - DATABASE_PATH=/app/database/maternalcare.db
+    volumes:
+      - maternalcare-data:/app/database
+    restart: unless-stopped
+
+volumes:
+  maternalcare-data:
