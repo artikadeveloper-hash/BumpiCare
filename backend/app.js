@@ -11,6 +11,14 @@ function createApp() {
   app.use(helmet({ contentSecurityPolicy: false }));
   app.use(express.json({ limit: "1mb" }));
 
+  app.get("/api/config", (_request, response) => {
+    response.json({
+      supabaseUrl: process.env.SUPABASE_URL || "",
+      supabasePublishableKey:
+        process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || ""
+    });
+  });
+
   app.use("/api/auth", authRoutes);
   app.use("/api/patients", patientRoutes);
 

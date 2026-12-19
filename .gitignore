@@ -1,6 +1,8 @@
 node_modules/
 database/maternalcare.db
 .env
+.env.local
+.env.*.local
 npm-debug.log*
 .vercel/
 .vercel
