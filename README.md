@@ -72,3 +72,14 @@ update public.profiles
 set role = 'bidan'
 where id = 'UUID_USER_SUPABASE';
 ```
+
+## Deploy ke Vercel
+
+```powershell
+npm install -g vercel
+vercel login
+vercel
+vercel --prod
+```
+
+Untuk penggunaan produksi jangka panjang, gunakan Supabase sebagai database utama. Deployment saat ini dapat memakai API Express dan SQLite lokal untuk demo, tetapi data SQLite tidak persisten antar-instance serverless Vercel.
