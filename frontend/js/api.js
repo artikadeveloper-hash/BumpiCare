@@ -115,7 +115,14 @@ const Api = {
         }
       }
     });
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (/database error saving new user/i.test(error.message)) {
+        throw new Error(
+          "Pendaftaran akun belum aktif di Supabase. Jalankan migrasi pembaruan auth, atau hubungi administrator."
+        );
+      }
+      throw new Error(error.message);
+    }
     if (!data.user) throw new Error("Pendaftaran membutuhkan konfirmasi email");
 
     const { data: patient, error: patientError } = await this.client
