@@ -27,10 +27,15 @@ const Api = {
   },
 
   async request(path, options = {}) {
-    const response = await fetch(path, {
-      ...options,
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) }
-    });
+    let response;
+    try {
+      response = await fetch(path, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+    } catch (error) {
+      throw new Error("Tidak dapat terhubung ke server. Periksa koneksi internet atau coba muat ulang halaman.");
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.message || "Permintaan gagal");
     return data;

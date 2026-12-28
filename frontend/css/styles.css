@@ -184,6 +184,15 @@ input:focus, select:focus, textarea:focus { border-color: #86aec9; box-shadow: 0
 }
 .btn-petugas { background: var(--navy); }
 .btn-back-role { border: 0; background: transparent; color: var(--muted); padding: 12px; }
+.mother-login-card { padding: 28px; }
+.mother-login-card label:last-of-type { margin-bottom: 18px; }
+.mother-login-card .btn + .btn { margin-top: 12px; }
+.btn-outline {
+  background: #fff;
+  color: var(--blue-dark);
+  border: 1px solid #a9c1d2;
+  box-shadow: none;
+}
 .center-screen { min-height: calc(100vh - 56px); display: flex; flex-direction: column; justify-content: center; align-items: stretch; max-width: 470px; margin: 0 auto; gap: 14px; }
 .narrow { max-width: 460px; }
 .center-screen h1 { color: var(--navy); text-align: center; }
@@ -244,4 +253,9 @@ input:focus, select:focus, textarea:focus { border-color: #86aec9; box-shadow: 0
   .menu-grid { grid-template-columns: repeat(2, 1fr); }
   .row, .stats-row { grid-template-columns: 1fr; }
   .header { padding: 20px; }
+  .center-screen {
+    min-height: calc(100vh - 28px);
+    padding: 14px 18px;
+  }
+  .mother-login-card { padding: 22px; }
 }
