@@ -87,11 +87,27 @@ const Api = {
       throw new Error("Akun ini bukan akun ibu hamil");
     }
 
-    const { data: existing } = await this.client
+    let { data: existing } = await this.client
       .from("patients")
       .select("id")
       .eq("profile_id", authData.user.id)
       .maybeSingle();
+    if (!existing) {
+      const claimed = await this.client
+        .from("patients")
+        .select("id")
+        .eq("email", payload.email.trim().toLowerCase())
+        .maybeSingle();
+      existing = claimed.data;
+
+      if (existing) {
+        const { error: claimError } = await this.client
+          .from("patients")
+          .update({ profile_id: authData.user.id })
+          .eq("id", existing.id);
+        if (claimError) throw new Error(claimError.message);
+      }
+    }
     if (!existing) throw new Error("Akun belum terhubung dengan data ibu hamil");
 
     return { role: "ibu", name: profile.full_name, id: existing.id };
@@ -124,12 +140,25 @@ const Api = {
       throw new Error(error.message);
     }
     if (!data.user) throw new Error("Pendaftaran membutuhkan konfirmasi email");
+    if (!data.session) {
+      throw new Error("Akun berhasil didaftarkan. Silakan cek email untuk konfirmasi, lalu login.");
+    }
 
-    const { data: patient, error: patientError } = await this.client
+    let { data: patient, error: patientError } = await this.client
       .from("patients")
       .select("id")
-      .or(`email.ilike.${payload.email},and(mother_name.ilike.${payload.mother_name},husband_name.ilike.${payload.husband_name})`)
+      .ilike("email", payload.email.trim())
       .maybeSingle();
+    if (!patient && !patientError) {
+      const match = await this.client
+        .from("patients")
+        .select("id")
+        .ilike("mother_name", payload.mother_name.trim())
+        .ilike("husband_name", payload.husband_name.trim())
+        .maybeSingle();
+      patient = match.data;
+      patientError = match.error;
+    }
     if (patientError) throw new Error(patientError.message);
 
     let patientId = patient?.id || null;

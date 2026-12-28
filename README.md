@@ -56,6 +56,7 @@ Database disimpan pada Docker volume `maternalcare-data`, sehingga tidak hilang 
 2. Masuk ke **SQL Editor**.
 3. Jalankan file [supabase/migrations/20261219000000_initial_maternalcare.sql](supabase/migrations/20261219000000_initial_maternalcare.sql).
 4. Jika akun baru sebelumnya gagal dibuat, jalankan juga [supabase/migrations/20261228000000_fix_auth_profile_trigger.sql](supabase/migrations/20261228000000_fix_auth_profile_trigger.sql) untuk memperbaiki trigger profil pengguna.
+5. Untuk pendaftaran ibu hamil, jalankan [supabase/migrations/20261228000001_fix_patient_account_policies.sql](supabase/migrations/20261228000001_fix_patient_account_policies.sql) agar kebijakan RLS memperbolehkan akun mengklaim data pasien melalui email.
 
 Migration membuat:
 

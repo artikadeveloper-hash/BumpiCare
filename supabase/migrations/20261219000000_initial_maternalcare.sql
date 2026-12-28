@@ -169,10 +169,10 @@ begin
   profile_name := nullif(btrim(coalesce(new.raw_user_meta_data ->> 'full_name', '')), '');
   if profile_name is null then
     profile_name := nullif(btrim(coalesce(new.email, '')), '');
-  end;
+  end if;
   if profile_name is null then
     profile_name := 'Pengguna';
-  end;
+  end if;
 
   insert into public.profiles(id, full_name, role)
   values (
