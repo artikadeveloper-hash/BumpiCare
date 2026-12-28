@@ -66,48 +66,88 @@ const Api = {
     }
 
     const { data: authData, error: authError } =
-      await this.client.auth.signInAnonymously();
-    if (authError) throw new Error(authError.message);
+      await this.client.auth.signInWithPassword({
+        email: payload.email,
+        password: payload.password
+      });
+    if (authError) throw new Error("Email atau password tidak valid");
 
-    const userId = authData.user.id;
-    const profileName = payload.mother_name.trim();
-
-    await this.client
+    const { data: profile, error: profileError } = await this.client
       .from("profiles")
-      .update({ full_name: profileName })
-      .eq("id", userId);
+      .select("full_name, role")
+      .eq("id", authData.user.id)
+      .maybeSingle();
+    if (profileError) throw new Error(profileError.message);
+    if (!profile || profile.role !== "ibu") {
+      throw new Error("Akun ini bukan akun ibu hamil");
+    }
 
     const { data: existing } = await this.client
       .from("patients")
       .select("id")
-      .eq("profile_id", userId)
+      .eq("profile_id", authData.user.id)
       .maybeSingle();
+    if (!existing) throw new Error("Akun belum terhubung dengan data ibu hamil");
 
-    let patientId = existing?.id || null;
-    if (!patientId) {
-      const { data: created, error } = await this.client
+    return { role: "ibu", name: profile.full_name, id: existing.id };
+  },
+
+  async registerMother(payload) {
+    await this.initialize();
+    if (!this.client) {
+      return this.request("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+    }
+    const { data, error } = await this.client.auth.signUp({
+      email: payload.email,
+      password: payload.password,
+      options: {
+        data: {
+          full_name: payload.mother_name,
+          role: "ibu"
+        }
+      }
+    });
+    if (error) throw new Error(error.message);
+    if (!data.user) throw new Error("Pendaftaran membutuhkan konfirmasi email");
+
+    const { data: patient, error: patientError } = await this.client
+      .from("patients")
+      .select("id")
+      .or(`email.ilike.${payload.email},and(mother_name.ilike.${payload.mother_name},husband_name.ilike.${payload.husband_name})`)
+      .maybeSingle();
+    if (patientError) throw new Error(patientError.message);
+
+    let patientId = patient?.id || null;
+    if (patient) {
+      const { error: updateError } = await this.client
+        .from("patients")
+        .update({ profile_id: data.user.id, email: payload.email })
+        .eq("id", patient.id);
+      if (updateError) throw new Error(updateError.message);
+    } else {
+      const { data: created, error: insertError } = await this.client
         .from("patients")
         .insert({
-          profile_id: userId,
-          mother_name: profileName,
-          husband_name: payload.husband_name?.trim() || ""
+          profile_id: data.user.id,
+          mother_name: payload.mother_name,
+          husband_name: payload.husband_name,
+          email: payload.email
         })
         .select("id")
         .single();
-      if (error) throw new Error(error.message);
+      if (insertError) throw new Error(insertError.message);
       patientId = created.id;
-    } else {
-      const { error } = await this.client
-        .from("patients")
-        .update({
-          mother_name: profileName,
-          husband_name: payload.husband_name?.trim() || ""
-        })
-        .eq("id", patientId);
-      if (error) throw new Error(error.message);
     }
 
-    return { role: "ibu", name: profileName, id: patientId };
+    return {
+      role: "ibu",
+      name: payload.mother_name,
+      id: patientId,
+      message: "Akun ibu hamil berhasil didaftarkan"
+    };
   },
 
   async createPatient(payload) {
@@ -118,9 +158,11 @@ const Api = {
         body: JSON.stringify(payload)
       });
     }
+    const patientPayload = { ...payload };
+    delete patientPayload.password;
     const { data, error } = await this.client
       .from("patients")
-      .insert(payload)
+      .insert(patientPayload)
       .select("id")
       .single();
     if (error) throw new Error(error.message);

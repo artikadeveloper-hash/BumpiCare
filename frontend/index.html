@@ -24,8 +24,6 @@
       </div>
       <nav class="sidebar-menu">
         <button id="menu-dash" class="menu-item-ibu" data-slide="dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></button>
-        <button class="menu-item-ibu" data-slide="profile"><i class="fa-solid fa-user-pen"></i><span>Jurnal Data Diri</span></button>
-        <button class="menu-item-ibu" data-slide="anc"><i class="fa-solid fa-calendar-check"></i><span>Jadwal ANC Ibu</span></button>
         <button class="menu-item-ibu" data-slide="checkups"><i class="fa-solid fa-stethoscope"></i><span>Riwayat Bulanan</span></button>
         <button class="menu-item-ibu" data-slide="charts"><i class="fa-solid fa-chart-line"></i><span>Grafik Perkembangan</span></button>
         <button class="menu-item-ibu" data-slide="risk"><i class="fa-solid fa-triangle-exclamation"></i><span>Deteksi Risiko</span></button>
@@ -98,10 +96,19 @@
           <div class="center-screen narrow">
             <h1>Jurnal Ibu Hamil</h1>
             <div class="card">
-              <label>Nama Lengkap Ibu Hamil<input id="mother-name" type="text" placeholder="Nama lengkap Anda"></label>
-              <label>Nama Lengkap Suami<input id="husband-name" type="text" placeholder="Nama lengkap suami"></label>
+              <label>Email<input id="mother-email" type="email" autocomplete="email" placeholder="nama@email.com"></label>
+              <label>Password<input id="mother-password" type="password" autocomplete="current-password" placeholder="Password akun"></label>
               <button class="btn" id="mother-login-button">Masuk sebagai Ibu Hamil</button>
+              <button class="btn btn-outline" id="mother-register-toggle" type="button">Daftar Akun Ibu Hamil</button>
             </div>
+            <form id="mother-register-form" class="card" style="display:none">
+              <h3>Daftar Akun Baru</h3>
+              <label>Nama Lengkap Ibu Hamil<input name="mother_name" required></label>
+              <label>Nama Lengkap Suami<input name="husband_name" required></label>
+              <label>Email<input name="email" type="email" autocomplete="email" required></label>
+              <label>Password<input name="password" type="password" minlength="6" autocomplete="new-password" required></label>
+              <button class="btn" type="submit">Daftar dan Masuk</button>
+            </form>
             <button class="btn-back-role" data-slide="role">Kembali ke Pilihan Peran</button>
           </div>
         </section>
@@ -126,7 +133,6 @@
               <button class="menu-item" data-slide="checkups"><i class="fa-solid fa-stethoscope"></i><span>Riwayat Bulanan</span></button>
               <button class="menu-item" data-slide="charts"><i class="fa-solid fa-chart-line"></i><span>Grafik Perkembangan</span></button>
               <button class="menu-item" data-slide="risk"><i class="fa-solid fa-triangle-exclamation"></i><span>Deteksi Risiko</span></button>
-              <button class="menu-item" data-slide="profile"><i class="fa-solid fa-user-check"></i><span>Profil Lengkap Ibu</span></button>
             </div>
           </div>
         </section>
@@ -225,6 +231,10 @@
             <div class="row">
               <label>Nama Ibu *<input name="mother_name" required></label>
               <label>Nama Suami *<input name="husband_name" required></label>
+            </div>
+            <div class="row">
+              <label>Email Akun Ibu *<input name="email" type="email" required></label>
+              <label>Password Akun Ibu *<input name="password" type="password" minlength="6" required></label>
             </div>
             <div class="row">
               <label>NIK<input name="nik" required></label>

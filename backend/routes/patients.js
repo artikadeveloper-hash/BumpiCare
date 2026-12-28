@@ -1,8 +1,15 @@
 const express = require("express");
+const crypto = require("crypto");
 const db = require("../../database/db");
 const { calculateRisk } = require("../services/riskService");
 
 const router = express.Router();
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${derived}`;
+}
 
 router.get("/", (_request, response) => {
   const patients = db.all(`
@@ -16,19 +23,32 @@ router.get("/", (_request, response) => {
 
 router.post("/", (request, response) => {
   const patient = request.body;
-  const required = ["mother_name", "husband_name"];
+  const required = ["mother_name", "husband_name", "email", "password"];
 
   if (required.some((field) => !patient[field]?.trim())) {
-    return response.status(400).json({ message: "Nama ibu dan nama suami wajib diisi" });
+    return response.status(400).json({ message: "Nama ibu, nama suami, email, dan password wajib diisi" });
+  }
+
+  if (patient.email?.trim()) {
+    const normalizedEmail = patient.email.trim().toLowerCase();
+    const existing = db.get("SELECT id FROM patients WHERE lower(email) = lower(?)", [normalizedEmail]);
+    if (existing) {
+      return response.status(409).json({ message: "Email pasien sudah terdaftar" });
+    }
+    if (!patient.password || patient.password.length < 6) {
+      return response.status(400).json({ message: "Password minimal 6 karakter" });
+    }
   }
 
   const id = db.run(
     `INSERT INTO patients
-      (mother_name, husband_name, nik, birth_date, address, phone, blood_type, allergies, previous_diseases)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (mother_name, husband_name, email, password_hash, nik, birth_date, address, phone, blood_type, allergies, previous_diseases)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       patient.mother_name.trim(),
       patient.husband_name.trim(),
+      patient.email?.trim().toLowerCase() || null,
+      patient.password ? hashPassword(patient.password) : null,
       patient.nik || null,
       patient.birth_date || null,
       patient.address || null,

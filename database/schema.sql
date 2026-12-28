@@ -2,6 +2,8 @@ CREATE TABLE IF NOT EXISTS patients (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   mother_name TEXT NOT NULL,
   husband_name TEXT NOT NULL,
+  email TEXT UNIQUE,
+  password_hash TEXT,
   nik TEXT UNIQUE,
   birth_date TEXT,
   address TEXT,

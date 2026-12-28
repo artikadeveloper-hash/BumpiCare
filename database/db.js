@@ -28,6 +28,12 @@ async function initDatabase() {
 
   const schemaPath = path.join(__dirname, "schema.sql");
   database.run(fs.readFileSync(schemaPath, "utf8"));
+  const patientColumns = database.exec("PRAGMA table_info(patients)");
+  if (patientColumns.length) {
+    const columns = patientColumns[0].values.map((column) => column[1]);
+    if (!columns.includes("email")) database.run("ALTER TABLE patients ADD COLUMN email TEXT");
+    if (!columns.includes("password_hash")) database.run("ALTER TABLE patients ADD COLUMN password_hash TEXT");
+  }
   persist();
 
   return database;

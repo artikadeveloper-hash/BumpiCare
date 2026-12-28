@@ -33,6 +33,7 @@ function enterApp(role, name, patientId) {
   document.querySelectorAll(".menu-item-bidan").forEach((item) => {
     item.style.display = role === "bidan" ? "" : "none";
   });
+  document.getElementById("checkup-form").style.display = role === "bidan" ? "" : "none";
 
   showSlide(role === "bidan" ? "bidan" : "dashboard");
   if (role === "ibu") {
@@ -66,10 +67,22 @@ async function loginMother() {
   try {
     const result = await Api.login({
       role: "ibu",
-      mother_name: document.getElementById("mother-name").value,
-      husband_name: document.getElementById("husband-name").value
+      email: document.getElementById("mother-email").value,
+      password: document.getElementById("mother-password").value
     });
     enterApp(result.role, result.name, result.id);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function registerMother(event) {
+  event.preventDefault();
+  const payload = Object.fromEntries(new FormData(event.target).entries());
+  try {
+    const result = await Api.registerMother(payload);
+    if (result.id) enterApp(result.role, result.name, result.id);
+    else alert(result.message || "Akun berhasil didaftarkan. Silakan login.");
   } catch (error) {
     alert(error.message);
   }
@@ -91,6 +104,8 @@ async function loginBidan() {
 async function saveProfile(event) {
   event.preventEvent?.();
   event.preventDefault();
+  if (state.role !== "bidan" && state.role !== "ibu") return;
+  if (state.role === "ibu") return alert("Data diri hanya dapat diisi oleh bidan");
   if (!state.patientId) return alert("Masuk sebagai ibu hamil terlebih dahulu");
 
   const payload = Object.fromEntries(new FormData(event.target).entries());
@@ -104,6 +119,7 @@ async function saveProfile(event) {
 
 async function savePregnancy(event) {
   event.preventDefault();
+  if (state.role === "ibu") return alert("Data kehamilan hanya dapat diisi oleh bidan");
   if (!state.patientId) return alert("Masuk sebagai ibu hamil terlebih dahulu");
 
   const payload = Object.fromEntries(new FormData(event.target).entries());
@@ -140,6 +156,7 @@ async function loadPregnancy() {
 
 async function saveCheckup(event) {
   event.preventDefault();
+  if (state.role !== "bidan") return alert("Pemeriksaan hanya dapat diinput oleh bidan");
   if (!state.patientId) return alert("Masuk sebagai ibu hamil terlebih dahulu");
 
   const payload = Object.fromEntries(new FormData(event.target).entries());
@@ -235,6 +252,7 @@ function renderPatientList() {
 }
 
 async function showPatientDetail(id) {
+  state.patientId = id;
   const data = await Api.getPatient(id);
   document.getElementById("patient-detail").style.display = "block";
   document.getElementById("patient-detail").innerHTML = `
@@ -247,7 +265,42 @@ async function showPatientDetail(id) {
         <strong>${item.created_at}</strong>
         <div>BB: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</div>
         <div>Keluhan: ${item.complaints || "-"} | Penanganan: ${item.treatment || "-"}</div>
-      </div>`).join("") : "<p>Belum ada pemeriksaan.</p>"}`;
+      </div>`).join("") : "<p>Belum ada pemeriksaan.</p>"}
+    <form id="bidan-checkup-form" class="card">
+      <h3>Tambah Pemeriksaan (Bidan)</h3>
+      <div class="row">
+        <label>Berat Badan (kg)<input name="weight" type="number" step="0.1"></label>
+        <label>Tensi<input name="blood_pressure" placeholder="120/80"></label>
+      </div>
+      <div class="row">
+        <label>Kadar Gula<input name="blood_sugar" type="number" step="0.1"></label>
+        <label>Hemoglobin<input name="hemoglobin" type="number" step="0.1"></label>
+      </div>
+      <div class="row">
+        <label>Trimester<select name="trimester"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+        <label>Aktivitas Fisik<select name="active_activity"><option>Ya</option><option>Tidak</option></select></label>
+      </div>
+      <label>Keluhan<textarea name="complaints" rows="2"></textarea></label>
+      <label>Penanganan<textarea name="treatment" rows="2"></textarea></label>
+      <button class="btn btn-petugas" type="submit">Simpan Pemeriksaan</button>
+    </form>`;
+  document.getElementById("bidan-checkup-form").addEventListener("submit", saveBidanCheckup);
+}
+
+async function saveBidanCheckup(event) {
+  event.preventDefault();
+  if (state.role !== "bidan" || !state.patientId) return;
+  const payload = Object.fromEntries(new FormData(event.target).entries());
+  ["weight", "blood_sugar", "hemoglobin", "trimester"].forEach((key) => {
+    payload[key] = payload[key] === "" ? null : Number(payload[key]);
+  });
+  try {
+    await Api.createCheckup(state.patientId, payload);
+    event.target.reset();
+    await showPatientDetail(state.patientId);
+  } catch (error) {
+    alert(error.message);
+  }
 }
 
 async function registerPatient(event) {
@@ -274,6 +327,11 @@ document.querySelectorAll("[data-login-slide]").forEach((element) => {
   element.addEventListener("click", () => showSlide(element.dataset.loginSlide));
 });
 document.getElementById("mother-login-button").addEventListener("click", loginMother);
+document.getElementById("mother-register-form").addEventListener("submit", registerMother);
+document.getElementById("mother-register-toggle").addEventListener("click", () => {
+  const form = document.getElementById("mother-register-form");
+  form.style.display = form.style.display === "none" ? "block" : "none";
+});
 document.getElementById("bidan-login-button").addEventListener("click", loginBidan);
 document.getElementById("logout-button").addEventListener("click", logout);
 document.getElementById("profile-form").addEventListener("submit", saveProfile);
