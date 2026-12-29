@@ -191,6 +191,18 @@ const Api = {
     };
   },
 
+  async resendMotherConfirmation(email) {
+    await this.initialize();
+    if (!this.client) {
+      throw new Error("Kirim ulang konfirmasi hanya tersedia saat menggunakan Supabase.");
+    }
+    const { error } = await this.client.auth.resend({
+      type: "signup",
+      email
+    });
+    if (error) throw new Error(error.message);
+  },
+
   async createPatient(payload) {
     await this.initialize();
     if (!this.client) {

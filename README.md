@@ -58,6 +58,17 @@ Database disimpan pada Docker volume `maternalcare-data`, sehingga tidak hilang 
 4. Jika akun baru sebelumnya gagal dibuat, jalankan juga [supabase/migrations/20261228000000_fix_auth_profile_trigger.sql](supabase/migrations/20261228000000_fix_auth_profile_trigger.sql) untuk memperbaiki trigger profil pengguna.
 5. Untuk pendaftaran ibu hamil, jalankan [supabase/migrations/20261228000001_fix_patient_account_policies.sql](supabase/migrations/20261228000001_fix_patient_account_policies.sql) agar kebijakan RLS memperbolehkan akun mengklaim data pasien melalui email.
 
+## Konfirmasi email akun ibu
+
+Jika email konfirmasi tidak diterima:
+
+1. Di Supabase Dashboard, buka **Authentication -> Email**.
+2. Pastikan **Enable email confirmations** sesuai kebutuhan dan template email aktif.
+3. Jika menggunakan SMTP kustom, periksa SMTP host, port, username, password, sender address, dan log pengiriman.
+4. Periksa folder spam atau gunakan tombol **Kirim Ulang Email Konfirmasi** pada formulir pendaftaran.
+
+Untuk lingkungan pengembangan lokal yang tidak membutuhkan konfirmasi email, nonaktifkan **Enable email confirmations**. Untuk produksi, sebaiknya tetap aktif dan gunakan SMTP yang terverifikasi.
+
 Migration membuat:
 
 - Profil pengguna dengan peran `ibu`, `bidan`, atau `admin`.
