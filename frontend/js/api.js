@@ -138,6 +138,7 @@ const Api = {
       email: payload.email,
       password: payload.password,
       options: {
+        emailRedirectTo: `${window.location.origin}/`,
         data: {
           full_name: payload.mother_name,
           role: "ibu",
@@ -155,7 +156,7 @@ const Api = {
     }
     if (!data.user) throw new Error("Pendaftaran membutuhkan konfirmasi email");
     if (!data.session) {
-      throw new Error("Akun berhasil didaftarkan, tetapi sesi belum dibuat. Coba login atau hubungi administrator.");
+      throw new Error("Supabase masih meminta konfirmasi email. Matikan Confirm email pada Authentication -> Providers -> Email.");
     }
 
     let { data: patient, error: patientError } = await this.client
