@@ -197,6 +197,20 @@ const Api = {
     };
   },
 
+  async requestWhatsAppOtp(phone) {
+    return this.request("/api/auth/whatsapp/request", {
+      method: "POST",
+      body: JSON.stringify({ phone })
+    });
+  },
+
+  async verifyWhatsAppOtp(phone, code) {
+    return this.request("/api/auth/whatsapp/verify", {
+      method: "POST",
+      body: JSON.stringify({ phone, code })
+    });
+  },
+
   async resendMotherConfirmation(email) {
     await this.initialize();
     if (!this.client) {

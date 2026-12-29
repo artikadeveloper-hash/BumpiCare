@@ -106,6 +106,14 @@
               <label>Nama Lengkap Ibu Hamil<input name="mother_name" required></label>
               <label>Nama Lengkap Suami<input name="husband_name" required></label>
               <label>Email<input name="email" type="email" autocomplete="email" required></label>
+              <label>Nomor WhatsApp<input name="phone" type="tel" autocomplete="tel" required></label>
+              <button class="btn btn-outline" id="whatsapp-otp-button" type="button">
+                Kirim Kode WhatsApp
+              </button>
+              <label style="display:none" id="whatsapp-otp-label">
+                Kode WhatsApp
+                <input name="whatsapp_code" inputmode="numeric" minlength="6" maxlength="6">
+              </label>
               <label>Password<input name="password" type="password" minlength="6" autocomplete="new-password" required></label>
               <button class="btn" type="submit">Daftar dan Masuk</button>
             </form>

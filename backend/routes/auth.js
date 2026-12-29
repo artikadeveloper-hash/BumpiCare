@@ -17,6 +17,125 @@ function verifyPassword(password, storedHash) {
   return crypto.timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(actual, "hex"));
 }
 
+function normalizeIndonesianPhone(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  if (digits.startsWith("0")) return `62${digits.slice(1)}`;
+  if (digits.startsWith("62")) return digits;
+  return digits;
+}
+
+function otpHash(phone, code) {
+  return crypto.createHash("sha256").update(`${phone}:${code}`).digest("hex");
+}
+
+function supabaseAdminRequest(path, options = {}) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Konfigurasi Supabase admin belum tersedia");
+
+  return fetch(`${url}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+}
+
+async function sendFonnteOtp(phone, code) {
+  const token = process.env.FONNTE_TOKEN;
+  if (!token) throw new Error("Konfigurasi Fonnte belum tersedia");
+
+  const response = await fetch("https://api.fonnte.com/send", {
+    method: "POST",
+    headers: {
+      Authorization: token,
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: new URLSearchParams({
+      target: phone,
+      message: `Kode verifikasi BumpiCare Anda adalah ${code}. Kode berlaku selama 10 menit.`
+    })
+  });
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.status === false) {
+    throw new Error(result.reason || result.message || "Kode WhatsApp gagal dikirim");
+  }
+}
+
+router.post("/whatsapp/request", async (request, response) => {
+  try {
+    const phone = normalizeIndonesianPhone(request.body.phone);
+    if (!/^62\d{8,13}$/.test(phone)) {
+      return response.status(400).json({ message: "Nomor WhatsApp tidak valid" });
+    }
+
+    const code = crypto.randomInt(100000, 999999).toString();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const insert = await supabaseAdminRequest("whatsapp_otps", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        phone,
+        code_hash: otpHash(phone, code),
+        expires_at: expiresAt,
+        attempts: 0,
+        verified: false
+      })
+    });
+    if (!insert.ok) throw new Error("OTP tidak dapat disimpan");
+
+    await sendFonnteOtp(phone, code);
+    response.json({ message: "Kode verifikasi WhatsApp telah dikirim" });
+  } catch (error) {
+    response.status(500).json({ message: error.message });
+  }
+});
+
+router.post("/whatsapp/verify", async (request, response) => {
+  try {
+    const phone = normalizeIndonesianPhone(request.body.phone);
+    const code = String(request.body.code || "").trim();
+    if (!/^62\d{8,13}$/.test(phone) || !/^\d{6}$/.test(code)) {
+      return response.status(400).json({ message: "Nomor atau kode OTP tidak valid" });
+    }
+
+    const lookup = await supabaseAdminRequest(
+      `whatsapp_otps?phone=eq.${phone}&verified=eq.false&order=created_at.desc&limit=1`
+    );
+    if (!lookup.ok) throw new Error("OTP tidak dapat diperiksa");
+    const [record] = await lookup.json();
+    if (!record) return response.status(400).json({ message: "Kode OTP tidak ditemukan" });
+    if (record.attempts >= 5) {
+      return response.status(429).json({ message: "Percobaan OTP terlalu banyak" });
+    }
+    if (new Date(record.expires_at).getTime() <= Date.now()) {
+      return response.status(400).json({ message: "Kode OTP sudah kedaluwarsa" });
+    }
+
+    if (record.code_hash !== otpHash(phone, code)) {
+      await supabaseAdminRequest(`whatsapp_otps?id=eq.${record.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ attempts: record.attempts + 1 })
+      });
+      return response.status(400).json({ message: "Kode OTP salah" });
+    }
+
+    const update = await supabaseAdminRequest(`whatsapp_otps?id=eq.${record.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ verified: true, used_at: new Date().toISOString() })
+    });
+    if (!update.ok) throw new Error("OTP tidak dapat dikonfirmasi");
+
+    response.json({ verified: true });
+  } catch (error) {
+    response.status(500).json({ message: error.message });
+  }
+});
+
 router.post("/login", (request, response) => {
   const { role, mother_name, husband_name, email, password } = request.body;
 

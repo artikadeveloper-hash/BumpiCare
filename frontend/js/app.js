@@ -97,6 +97,8 @@ async function registerMother(event) {
   button.dataset.originalText = "Daftar dan Masuk";
   setLoginLoading(button, true, "Memproses pendaftaran...");
   try {
+    const verification = await Api.verifyWhatsAppOtp(payload.phone, payload.whatsapp_code);
+    if (!verification.verified) throw new Error("Kode WhatsApp belum terverifikasi");
     const result = await Api.registerMother(payload);
     if (result.id) enterApp(result.role, result.name, result.id);
     else alert(result.message || "Akun berhasil didaftarkan. Silakan login.");
@@ -104,6 +106,26 @@ async function registerMother(event) {
     alert(error.message);
   } finally {
     setLoginLoading(button, false);
+  }
+}
+
+async function requestWhatsAppOtp() {
+  const phone = document.querySelector("#mother-register-form [name='phone']").value;
+  const button = document.getElementById("whatsapp-otp-button");
+  const label = document.getElementById("whatsapp-otp-label");
+  if (!phone) return alert("Nomor WhatsApp wajib diisi");
+  button.disabled = true;
+  button.textContent = "Mengirim kode...";
+  try {
+    await Api.requestWhatsAppOtp(phone);
+    label.style.display = "";
+    label.querySelector("input").required = true;
+    alert("Kode WhatsApp telah dikirim. Masukkan kode selama 10 menit.");
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Kirim Kode WhatsApp";
   }
 }
 
@@ -352,6 +374,7 @@ document.querySelectorAll("[data-login-slide]").forEach((element) => {
 });
 document.getElementById("mother-login-button").addEventListener("click", loginMother);
 document.getElementById("mother-register-form").addEventListener("submit", registerMother);
+document.getElementById("whatsapp-otp-button").addEventListener("click", requestWhatsAppOtp);
 document.getElementById("mother-register-toggle").addEventListener("click", () => {
   const form = document.getElementById("mother-register-form");
   form.style.display = form.style.display === "none" ? "block" : "none";
