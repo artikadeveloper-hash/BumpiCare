@@ -4,6 +4,14 @@ const state = {
   patientName: null
 };
 
+function setLoginLoading(button, loading) {
+  button.disabled = loading;
+  button.classList.toggle("is-loading", loading);
+  button.closest(".card")?.classList.toggle("is-loading", loading);
+  button.setAttribute("aria-busy", String(loading));
+  button.textContent = loading ? "Memproses login..." : button.dataset.originalText;
+}
+
 function showSlide(slideId) {
   document.querySelectorAll(".slide").forEach((slide) => slide.classList.remove("active"));
   document.getElementById(slideId)?.classList.add("active");
@@ -64,6 +72,9 @@ function calculatePregnancy(hphtValue) {
 }
 
 async function loginMother() {
+  const button = document.getElementById("mother-login-button");
+  button.dataset.originalText ||= button.textContent;
+  setLoginLoading(button, true);
   try {
     const result = await Api.login({
       role: "ibu",
@@ -73,6 +84,8 @@ async function loginMother() {
     enterApp(result.role, result.name, result.id);
   } catch (error) {
     alert(error.message);
+  } finally {
+    setLoginLoading(button, false);
   }
 }
 
@@ -105,6 +118,9 @@ async function resendMotherConfirmation() {
 }
 
 async function loginBidan() {
+  const button = document.getElementById("bidan-login-button");
+  button.dataset.originalText ||= button.textContent;
+  setLoginLoading(button, true);
   try {
     const result = await Api.login({
       role: "bidan",
@@ -114,6 +130,8 @@ async function loginBidan() {
     enterApp(result.role, result.name, null);
   } catch (error) {
     alert(error.message);
+  } finally {
+    setLoginLoading(button, false);
   }
 }
 
