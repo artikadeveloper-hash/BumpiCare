@@ -147,7 +147,7 @@ const Api = {
     }
     if (!data.user) throw new Error("Pendaftaran membutuhkan konfirmasi email");
     if (!data.session) {
-      throw new Error("Akun berhasil didaftarkan. Silakan cek email untuk konfirmasi, lalu login.");
+      throw new Error("Akun berhasil didaftarkan, tetapi sesi belum dibuat. Coba login atau hubungi administrator.");
     }
 
     let { data: patient, error: patientError } = await this.client

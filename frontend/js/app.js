@@ -101,25 +101,9 @@ async function registerMother(event) {
     if (result.id) enterApp(result.role, result.name, result.id);
     else alert(result.message || "Akun berhasil didaftarkan. Silakan login.");
   } catch (error) {
-    if (/konfirmasi email/i.test(error.message)) {
-      document.getElementById("resend-confirmation-button").style.display = "";
-      document.getElementById("resend-confirmation-button").dataset.email =
-        document.querySelector("#mother-register-form [name='email']").value;
-    }
     alert(error.message);
   } finally {
     setLoginLoading(button, false);
-  }
-}
-
-async function resendMotherConfirmation() {
-  const email = document.getElementById("resend-confirmation-button").dataset.email;
-  if (!email) return;
-  try {
-    await Api.resendMotherConfirmation(email);
-    alert("Email konfirmasi sudah dikirim ulang. Periksa kotak masuk dan folder spam.");
-  } catch (error) {
-    alert(error.message);
   }
 }
 
@@ -368,7 +352,6 @@ document.querySelectorAll("[data-login-slide]").forEach((element) => {
 });
 document.getElementById("mother-login-button").addEventListener("click", loginMother);
 document.getElementById("mother-register-form").addEventListener("submit", registerMother);
-document.getElementById("resend-confirmation-button").addEventListener("click", resendMotherConfirmation);
 document.getElementById("mother-register-toggle").addEventListener("click", () => {
   const form = document.getElementById("mother-register-form");
   form.style.display = form.style.display === "none" ? "block" : "none";
