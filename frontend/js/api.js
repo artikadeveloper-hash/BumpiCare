@@ -9,8 +9,10 @@ const Api = {
       const response = await fetch("/api/config");
       if (response.ok) {
         const config = await response.json();
-        if (config.supabaseUrl && config.supabasePublishableKey &&
-            window.supabase?.createClient) {
+        if (config.supabaseUrl && config.supabasePublishableKey) {
+          if (!window.supabase?.createClient) {
+            throw new Error("Supabase SDK gagal dimuat");
+          }
           this.client = window.supabase.createClient(
             config.supabaseUrl,
             config.supabasePublishableKey,
@@ -20,6 +22,10 @@ const Api = {
       }
     } catch (error) {
       console.warn("Konfigurasi Supabase belum tersedia", error);
+      if (/Supabase SDK gagal dimuat/i.test(error.message)) {
+        this.configLoaded = true;
+        throw error;
+      }
     }
 
     this.configLoaded = true;

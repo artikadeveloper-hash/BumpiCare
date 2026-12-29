@@ -4,12 +4,12 @@ const state = {
   patientName: null
 };
 
-function setLoginLoading(button, loading) {
+function setLoginLoading(button, loading, loadingText = "Memproses login...") {
   button.disabled = loading;
   button.classList.toggle("is-loading", loading);
   button.closest(".card")?.classList.toggle("is-loading", loading);
   button.setAttribute("aria-busy", String(loading));
-  button.textContent = loading ? "Memproses login..." : button.dataset.originalText;
+  button.textContent = loading ? loadingText : button.dataset.originalText;
 }
 
 function showSlide(slideId) {
@@ -94,7 +94,8 @@ async function registerMother(event) {
   const payload = Object.fromEntries(new FormData(event.target).entries());
   const button = event.submitter || event.target.querySelector('button[type="submit"]');
   button.dataset.originalText ||= button.textContent;
-  setLoginLoading(button, true);
+  button.dataset.originalText = "Daftar dan Masuk";
+  setLoginLoading(button, true, "Memproses pendaftaran...");
   try {
     const result = await Api.registerMother(payload);
     if (result.id) enterApp(result.role, result.name, result.id);
