@@ -9,6 +9,9 @@ const Api = {
       const response = await fetch("/api/config");
       if (response.ok) {
         const config = await response.json();
+        if (config.supabaseUrl === "https://project-id.supabase.co") {
+          throw new Error("Konfigurasi Supabase deployment belum diisi");
+        }
         if (config.supabaseUrl && config.supabasePublishableKey) {
           if (!window.supabase?.createClient) {
             throw new Error("Supabase SDK gagal dimuat");
@@ -22,6 +25,10 @@ const Api = {
       }
     } catch (error) {
       console.warn("Konfigurasi Supabase belum tersedia", error);
+      if (/Konfigurasi Supabase deployment belum diisi/i.test(error.message)) {
+        this.configLoaded = true;
+        throw error;
+      }
       if (/Supabase SDK gagal dimuat/i.test(error.message)) {
         this.configLoaded = true;
         throw error;
