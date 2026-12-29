@@ -187,6 +187,113 @@ input:focus, select:focus, textarea:focus { border-color: #86aec9; box-shadow: 0
 .mother-login-card { padding: 28px; }
 .mother-login-card label:last-of-type { margin-bottom: 18px; }
 .mother-login-card .btn + .btn { margin-top: 12px; }
+
+.auth-shell {
+  min-height: calc(100vh - 56px);
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  overflow: hidden;
+  background: #fff;
+  animation: authEnter .55s ease-out;
+}
+.auth-story {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(36px, 7vw, 90px);
+  color: #fff;
+  background:
+    linear-gradient(115deg, rgba(25,56,95,.88), rgba(49,93,130,.56)),
+    url("../assets/pregnancy-hero.jpg") center / cover;
+  isolation: isolate;
+}
+.auth-story::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: -70px;
+  bottom: -70px;
+  border: 42px solid rgba(234,191,112,.18);
+  border-radius: 50%;
+  animation: authFloat 7s ease-in-out infinite;
+}
+.auth-kicker {
+  width: fit-content;
+  padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 99px;
+  background: rgba(255,255,255,.12);
+  font-size: 12px;
+  font-weight: 700;
+}
+.auth-story h1 {
+  max-width: 660px;
+  margin: 22px 0 16px;
+  color: #fff;
+  font-size: clamp(32px, 4.2vw, 58px);
+  line-height: 1.06;
+  letter-spacing: -1.8px;
+}
+.auth-story p { max-width: 620px; color: rgba(255,255,255,.88); font-size: 15px; line-height: 1.7; }
+.auth-story-points { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.auth-story-points span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 10px;
+  background: rgba(255,255,255,.1);
+  backdrop-filter: blur(8px);
+}
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(28px, 5vw, 64px);
+  background: linear-gradient(145deg, #fff 0%, #f5f8fa 100%);
+  animation: authPanelEnter .65s ease-out;
+}
+.auth-panel h2 { color: var(--navy); text-align: center; margin: 12px 0 18px; }
+.auth-brand { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--blue-dark); }
+.auth-brand i { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #e8f3f7; }
+.auth-panel .card { margin: 0 0 12px; animation: cardReveal .45s ease-out; }
+.auth-bidan .auth-story { background: linear-gradient(115deg, rgba(25,56,95,.91), rgba(49,93,130,.68)), url("../assets/pregnancy-hero.jpg") center / cover; }
+.bidan-report { display: flex; justify-content: space-between; align-items: center; gap: 18px; background: linear-gradient(120deg, #fff, #edf5f8); }
+.bidan-report p { color: var(--muted); margin: 0; }
+.bidan-report .btn { width: auto; min-width: 160px; }
+#bidan .card,
+#dashboard .card,
+#profile .card,
+#anc .card,
+#checkups .card,
+#charts .card,
+#risk .card {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  animation: cardReveal .42s ease-out both;
+}
+#bidan .card:hover,
+#dashboard .card:hover,
+#profile .card:hover,
+#anc .card:hover,
+#checkups .card:hover,
+#charts .card:hover,
+#risk .card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 42px rgba(31,66,94,.13);
+  border-color: #bdd2df;
+}
+#bidan .stat-card:nth-child(2) { animation-delay: .08s; }
+#bidan .patient-row {
+  transition: background .18s ease, padding .18s ease;
+}
+#bidan .patient-row:hover { background: #f5f9fb; padding-inline: 10px; }
+@keyframes authEnter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes authPanelEnter { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes cardReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes authFloat { 50% { transform: translateY(-18px) rotate(8deg); } }
 .card.is-loading {
   animation: loginCardPulse 1.25s ease-in-out infinite;
 }
@@ -259,6 +366,12 @@ input:focus, select:focus, textarea:focus { border-color: #86aec9; box-shadow: 0
   .feature-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 760px) {
+  .auth-shell { grid-template-columns: 1fr; min-height: 100vh; }
+  .auth-story { min-height: 280px; padding: 34px 24px; }
+  .auth-story h1 { font-size: 34px; }
+  .auth-panel { padding: 28px 18px 40px; }
+  .bidan-report { align-items: stretch; flex-direction: column; }
+  .bidan-report .btn { width: 100%; }
   .sidebar { transform: translateX(-100%); transition: transform .22s ease; box-shadow: var(--shadow); }
   .sidebar.open { transform: translateX(0); }
   .main-content, .no-sidebar .main-content { margin-left: 0; padding: 14px; }

@@ -93,43 +93,63 @@
         </section>
 
         <section id="mother-login" class="slide">
-          <div class="center-screen narrow">
-            <h1>Jurnal Ibu Hamil</h1>
-            <div class="card mother-login-card">
-              <label>Email<input id="mother-email" type="email" autocomplete="email" placeholder="nama@email.com"></label>
-              <label>Password<input id="mother-password" type="password" autocomplete="current-password" placeholder="Password akun"></label>
-              <button class="btn" id="mother-login-button">Masuk sebagai Ibu Hamil</button>
-              <button class="btn btn-outline" id="mother-register-toggle" type="button">Daftar Akun Ibu Hamil</button>
+          <div class="auth-shell auth-mother">
+            <div class="auth-story">
+              <span class="auth-kicker">Pendampingan kehamilan digital</span>
+              <h1>Jurnal sehat untuk perjalanan kehamilan Anda</h1>
+              <p>Pantau perkembangan, riwayat pemeriksaan, dan deteksi risiko dalam satu portal ibu hamil.</p>
+              <div class="auth-story-points">
+                <span><i class="fa-solid fa-heart-pulse"></i> Pemantauan rutin</span>
+                <span><i class="fa-solid fa-chart-line"></i> Grafik perkembangan</span>
+              </div>
             </div>
-            <form id="mother-register-form" class="card" style="display:none">
-              <h3>Daftar Akun Baru</h3>
-              <label>Nama Lengkap Ibu Hamil<input name="mother_name" required></label>
-              <label>Nama Lengkap Suami<input name="husband_name" required></label>
-              <label>Email<input name="email" type="email" autocomplete="email" required></label>
-              <label>Nomor WhatsApp<input name="phone" type="tel" autocomplete="tel" required></label>
-              <button class="btn btn-outline" id="whatsapp-otp-button" type="button">
-                Kirim Kode WhatsApp
-              </button>
-              <label style="display:none" id="whatsapp-otp-label">
-                Kode WhatsApp
-                <input name="whatsapp_code" inputmode="numeric" minlength="6" maxlength="6">
-              </label>
-              <label>Password<input name="password" type="password" minlength="6" autocomplete="new-password" required></label>
-              <button class="btn" type="submit">Daftar dan Masuk</button>
-            </form>
-            <button class="btn-back-role" data-slide="role">Kembali ke Pilihan Peran</button>
+            <div class="auth-panel">
+              <div class="auth-brand"><i class="fa-solid fa-baby"></i><strong>BumpiCare</strong></div>
+              <h2>Jurnal Ibu Hamil</h2>
+              <div class="card mother-login-card">
+                <label>Email<input id="mother-email" type="email" autocomplete="email" placeholder="nama@email.com"></label>
+                <label>Password<input id="mother-password" type="password" autocomplete="current-password" placeholder="Password akun"></label>
+                <button class="btn" id="mother-login-button">Masuk sebagai Ibu Hamil</button>
+                <button class="btn btn-outline" id="mother-register-toggle" type="button">Daftar Akun Ibu Hamil</button>
+              </div>
+              <form id="mother-register-form" class="card" style="display:none">
+                <h3>Daftar Akun Baru</h3>
+                <div class="row">
+                  <label>Nama Lengkap Ibu Hamil<input name="mother_name" required></label>
+                  <label>Nama Lengkap Suami<input name="husband_name" required></label>
+                </div>
+                <div class="row">
+                  <label>Email<input name="email" type="email" autocomplete="email" required></label>
+                  <label>NIK (16 angka)<input name="nik" inputmode="numeric" pattern="[0-9]{16}" minlength="16" maxlength="16" required></label>
+                </div>
+                <label>Nomor WhatsApp (10-13 angka)<input name="phone" type="tel" autocomplete="tel" inputmode="numeric" pattern="[0-9]{10,13}" minlength="10" maxlength="13" required></label>
+                <button class="btn btn-outline" id="whatsapp-otp-button" type="button">Kirim Kode WhatsApp</button>
+                <label style="display:none" id="whatsapp-otp-label">Kode WhatsApp<input name="whatsapp_code" inputmode="numeric" minlength="6" maxlength="6"></label>
+                <label>Password (minimal 6 huruf/angka)<input name="password" type="password" minlength="6" autocomplete="new-password" required></label>
+                <button class="btn" type="submit">Daftar dan Masuk</button>
+              </form>
+              <button class="btn-back-role" data-slide="role">Kembali ke Pilihan Peran</button>
+            </div>
           </div>
         </section>
 
         <section id="bidan-login" class="slide">
-          <div class="center-screen narrow">
-            <h1>Portal Bidan</h1>
-            <div class="card">
-              <label>Email Bidan<input id="bidan-email" type="email" value="bidan@gmail.com"></label>
-              <label>Password<input id="bidan-password" type="password" value="123456"></label>
-              <button class="btn btn-petugas" id="bidan-login-button">Masuk sebagai Bidan</button>
+          <div class="auth-shell auth-bidan">
+            <div class="auth-story">
+              <span class="auth-kicker">Portal tenaga kesehatan</span>
+              <h1>Perawatan ibu dan bayi dimulai dari data yang tepat</h1>
+              <p>Kelola pemeriksaan, laporan, grafik, dan deteksi risiko ibu hamil melalui dashboard elegan.</p>
             </div>
-            <button class="btn-back-role" data-slide="role">Kembali ke Pilihan Peran</button>
+            <div class="auth-panel">
+              <div class="auth-brand"><i class="fa-solid fa-user-nurse"></i><strong>Portal Bidan</strong></div>
+              <h2>Masuk ke Dashboard</h2>
+              <div class="card">
+                <label>Email Bidan<input id="bidan-email" type="email" autocomplete="username" value="bidan@gmail.com"></label>
+                <label>Password<input id="bidan-password" type="password" autocomplete="current-password" value="123456"></label>
+                <button class="btn btn-petugas" id="bidan-login-button">Masuk sebagai Bidan</button>
+              </div>
+              <button class="btn-back-role" data-slide="role">Kembali ke Pilihan Peran</button>
+            </div>
           </div>
         </section>
 
@@ -233,6 +253,13 @@
             <div class="card stat-card"><i class="fa-solid fa-person-pregnant"></i><div><strong id="bidan-total">0</strong><span>Total Ibu Terdaftar</span></div></div>
             <div class="card stat-card risk-card"><i class="fa-solid fa-circle-exclamation"></i><div><strong id="bidan-risk">0</strong><span>Pasien Risiko Tinggi</span></div></div>
           </div>
+          <div class="card bidan-report">
+            <div>
+              <h3>Laporan Rekam Medis Ibu Hamil</h3>
+              <p>Ringkasan jumlah pasien, risiko tinggi, dan pemeriksaan terbaru.</p>
+            </div>
+            <button class="btn btn-petugas" id="print-report" type="button">Cetak Laporan</button>
+          </div>
           <button class="btn btn-petugas" id="toggle-register">Registrasi Ibu Hamil Baru</button>
           <form id="register-form" class="card" style="display:none">
             <h3>Registrasi Pasien Baru</h3>
@@ -242,11 +269,11 @@
             </div>
             <div class="row">
               <label>Email Akun Ibu *<input name="email" type="email" required></label>
-              <label>Password Akun Ibu *<input name="password" type="password" minlength="6" required></label>
+              <label>Password Akun Ibu *<input name="password" type="password" minlength="6" pattern="[A-Za-z0-9]{6,}" required></label>
             </div>
             <div class="row">
-              <label>NIK<input name="nik" required></label>
-              <label>No. HP<input name="phone" required></label>
+              <label>NIK (16 angka)<input name="nik" inputmode="numeric" pattern="[0-9]{16}" minlength="16" maxlength="16" required></label>
+              <label>No. HP (10-13 angka)<input name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10,13}" minlength="10" maxlength="13" required></label>
             </div>
             <div class="row">
               <label>Tanggal Lahir<input name="birth_date" type="date"></label>

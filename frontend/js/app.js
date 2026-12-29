@@ -92,6 +92,18 @@ async function loginMother() {
 async function registerMother(event) {
   event.preventDefault();
   const payload = Object.fromEntries(new FormData(event.target).entries());
+  if (!/^\d{16}$/.test(payload.nik)) {
+    alert("NIK harus terdiri dari tepat 16 angka");
+    return;
+  }
+  if (!/^\d{10,13}$/.test(payload.phone)) {
+    alert("Nomor WhatsApp harus terdiri dari 10 sampai 13 angka");
+    return;
+  }
+  if (!/^[A-Za-z0-9]{6,}$/.test(payload.password)) {
+    alert("Password minimal 6 karakter dan hanya boleh huruf atau angka");
+    return;
+  }
   const button = event.submitter || event.target.querySelector('button[type="submit"]');
   button.dataset.originalText ||= button.textContent;
   button.dataset.originalText = "Daftar dan Masuk";
@@ -352,6 +364,18 @@ async function saveBidanCheckup(event) {
 async function registerPatient(event) {
   event.preventDefault();
   const payload = Object.fromEntries(new FormData(event.target).entries());
+  if (!/^\d{16}$/.test(payload.nik)) {
+    alert("NIK harus terdiri dari tepat 16 angka");
+    return;
+  }
+  if (!/^\d{10,13}$/.test(payload.phone)) {
+    alert("Nomor HP harus terdiri dari 10 sampai 13 angka");
+    return;
+  }
+  if (!/^[A-Za-z0-9]{6,}$/.test(payload.password)) {
+    alert("Password minimal 6 karakter dan hanya boleh huruf atau angka");
+    return;
+  }
   payload.gravida = Number(payload.gravida);
   payload.para = Number(payload.para);
   payload.pregnancy_age = calculatePregnancy(payload.hpht).age;
@@ -389,6 +413,21 @@ document.getElementById("patient-search").addEventListener("input", renderPatien
 document.getElementById("toggle-register").addEventListener("click", () => {
   const form = document.getElementById("register-form");
   form.style.display = form.style.display === "none" ? "block" : "none";
+});
+
+document.getElementById("print-report").addEventListener("click", () => {
+  const total = document.getElementById("bidan-total").textContent;
+  const risk = document.getElementById("bidan-risk").textContent;
+  const reportWindow = window.open("", "_blank", "width=900,height=700");
+  reportWindow.document.write(`
+    <html><head><title>Laporan BumpiCare</title>
+    <style>body{font-family:Arial;padding:40px;color:#19385f}h1{border-bottom:3px solid #5d91b8;padding-bottom:12px}.summary{display:flex;gap:20px;margin:30px 0}.card{border:1px solid #dfe7ed;border-radius:12px;padding:20px;min-width:180px}.card strong{font-size:32px}</style></head>
+    <body><h1>Laporan Rekam Medis Ibu Hamil</h1><p>Tanggal cetak: ${new Date().toLocaleDateString("id-ID")}</p>
+    <div class="summary"><div class="card">Total Ibu Hamil<strong>${total}</strong></div><div class="card">Risiko Tinggi<strong>${risk}</strong></div></div>
+    <p>Laporan ringkas dashboard BumpiCare.</p></body></html>`);
+  reportWindow.document.close();
+  reportWindow.focus();
+  reportWindow.print();
 });
 
 document.querySelector("#anc-form [name='hpht']").addEventListener("change", (event) => {

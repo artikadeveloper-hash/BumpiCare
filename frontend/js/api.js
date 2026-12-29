@@ -182,7 +182,8 @@ const Api = {
         .update({
           profile_id: data.user.id,
           email: payload.email,
-          phone: payload.phone
+          phone: payload.phone,
+          nik: payload.nik
         })
         .eq("id", patient.id);
       if (updateError) throw new Error(updateError.message);
@@ -194,7 +195,8 @@ const Api = {
           mother_name: payload.mother_name,
           husband_name: payload.husband_name,
           email: payload.email,
-          phone: payload.phone
+          phone: payload.phone,
+          nik: payload.nik
         })
         .select("id")
         .single();
