@@ -92,6 +92,9 @@ async function loginMother() {
 async function registerMother(event) {
   event.preventDefault();
   const payload = Object.fromEntries(new FormData(event.target).entries());
+  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  button.dataset.originalText ||= button.textContent;
+  setLoginLoading(button, true);
   try {
     const result = await Api.registerMother(payload);
     if (result.id) enterApp(result.role, result.name, result.id);
@@ -103,6 +106,8 @@ async function registerMother(event) {
         document.querySelector("#mother-register-form [name='email']").value;
     }
     alert(error.message);
+  } finally {
+    setLoginLoading(button, false);
   }
 }
 
