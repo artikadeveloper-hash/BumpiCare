@@ -40,7 +40,7 @@ const Api = {
         headers: { "Content-Type": "application/json", ...(options.headers || {}) }
       });
     } catch (error) {
-      throw new Error("Tidak dapat terhubung ke server. Periksa koneksi internet atau coba muat ulang halaman.");
+      throw new Error(`Tidak dapat terhubung ke server (${path}). Periksa koneksi internet atau coba muat ulang halaman.`);
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.message || "Permintaan gagal");
@@ -133,7 +133,8 @@ const Api = {
       options: {
         data: {
           full_name: payload.mother_name,
-          role: "ibu"
+          role: "ibu",
+          phone: payload.phone
         }
       }
     });
@@ -171,7 +172,11 @@ const Api = {
     if (patient) {
       const { error: updateError } = await this.client
         .from("patients")
-        .update({ profile_id: data.user.id, email: payload.email })
+        .update({
+          profile_id: data.user.id,
+          email: payload.email,
+          phone: payload.phone
+        })
         .eq("id", patient.id);
       if (updateError) throw new Error(updateError.message);
     } else {
@@ -181,7 +186,8 @@ const Api = {
           profile_id: data.user.id,
           mother_name: payload.mother_name,
           husband_name: payload.husband_name,
-          email: payload.email
+          email: payload.email,
+          phone: payload.phone
         })
         .select("id")
         .single();

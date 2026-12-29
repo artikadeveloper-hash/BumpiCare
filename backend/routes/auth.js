@@ -62,8 +62,15 @@ async function sendFonnteOtp(phone, code) {
 
   const result = await response.json().catch(() => ({}));
   if (!response.ok || result.status === false) {
-    throw new Error(result.reason || result.message || "Kode WhatsApp gagal dikirim");
+    throw new Error(
+      `Fonnte: ${result.reason || result.message || `HTTP ${response.status}`}`
+    );
   }
+}
+
+async function readSupabaseError(response) {
+  const result = await response.json().catch(() => ({}));
+  return result.message || result.error_description || result.error || `HTTP ${response.status}`;
 }
 
 router.post("/whatsapp/request", async (request, response) => {
@@ -86,7 +93,9 @@ router.post("/whatsapp/request", async (request, response) => {
         verified: false
       })
     });
-    if (!insert.ok) throw new Error("OTP tidak dapat disimpan");
+    if (!insert.ok) {
+      throw new Error(`OTP tidak dapat disimpan: ${await readSupabaseError(insert)}`);
+    }
 
     await sendFonnteOtp(phone, code);
     response.json({ message: "Kode verifikasi WhatsApp telah dikirim" });
@@ -106,7 +115,9 @@ router.post("/whatsapp/verify", async (request, response) => {
     const lookup = await supabaseAdminRequest(
       `whatsapp_otps?phone=eq.${phone}&verified=eq.false&order=created_at.desc&limit=1`
     );
-    if (!lookup.ok) throw new Error("OTP tidak dapat diperiksa");
+    if (!lookup.ok) {
+      throw new Error(`OTP tidak dapat diperiksa: ${await readSupabaseError(lookup)}`);
+    }
     const [record] = await lookup.json();
     if (!record) return response.status(400).json({ message: "Kode OTP tidak ditemukan" });
     if (record.attempts >= 5) {
@@ -128,7 +139,9 @@ router.post("/whatsapp/verify", async (request, response) => {
       method: "PATCH",
       body: JSON.stringify({ verified: true, used_at: new Date().toISOString() })
     });
-    if (!update.ok) throw new Error("OTP tidak dapat dikonfirmasi");
+    if (!update.ok) {
+      throw new Error(`OTP tidak dapat dikonfirmasi: ${await readSupabaseError(update)}`);
+    }
 
     response.json({ verified: true });
   } catch (error) {
