@@ -15,3 +15,5 @@ on public.whatsapp_otps(phone, created_at desc);
 alter table public.whatsapp_otps enable row level security;
 
 revoke all on public.whatsapp_otps from anon, authenticated;
+grant usage, select on sequence public.whatsapp_otps_id_seq to service_role;
+grant select, insert, update, delete on public.whatsapp_otps to service_role;

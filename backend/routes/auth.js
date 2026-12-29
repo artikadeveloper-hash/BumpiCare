@@ -39,6 +39,7 @@ function supabaseAdminRequest(path, options = {}) {
       apikey: key,
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
+      Accept: "application/json",
       ...(options.headers || {})
     }
   });
