@@ -26,7 +26,6 @@ function showSlide(slideId) {
   if (slideId === "profile") loadProfile();
   if (slideId === "anc") loadPregnancy();
   if (slideId === "mother-report") loadMotherReport();
-  if (slideId === "mother-monitoring") prepareMotherMonitoring();
   if (slideId === "mother-history") loadMotherHistory();
   if (slideId === "bidan-report") loadBidanReport();
   if (slideId === "bidan-checkups") prepareBidanPatientViews("bidan-patient-select", "bidan-checkup-detail");
@@ -254,24 +253,6 @@ async function saveCheckup(event) {
   }
 }
 
-async function saveMotherMonitoring(event) {
-  event.preventEvent?.();
-  event.preventDefault();
-  if (state.role !== "ibu" || !state.patientId) return;
-  const payload = Object.fromEntries(new FormData(event.target).entries());
-  payload.weight = payload.weight === "" ? null : Number(payload.weight);
-  payload.complaints = `[Pemantauan ${payload.monitoring_date}] ${payload.complaints}`;
-  payload.treatment = "Menunggu tindak lanjut bidan";
-  try {
-    await Api.createCheckup(state.patientId, payload);
-    event.target.reset();
-    await loadMotherHistory();
-    showToast("Pemantauan berhasil dikirim ke bidan.", "success");
-  } catch (error) {
-    showToast(error.message, "error");
-  }
-}
-
 async function loadCheckups() {
   if (!state.patientId) return;
   const data = await Api.getPatient(state.patientId);
@@ -331,12 +312,6 @@ async function loadMotherReport() {
   }
 }
 
-function prepareMotherMonitoring() {
-  const input = document.querySelector("#mother-monitoring-form [name='monitoring_date']");
-  input.value = new Date().toISOString().slice(0, 10);
-  input.max = input.value;
-}
-
 async function loadMotherHistory() {
   if (!state.patientId) return;
   const container = document.getElementById("mother-history-content");
@@ -379,8 +354,7 @@ function showToast(message, type = "info") {
   showToast.timer = setTimeout(() => toast.classList.remove("visible"), 4200);
 }
 
-let tensiChart;
-let weightChart;
+let combinedChart;
 
 async function loadCharts() {
   if (!state.patientId) return;
@@ -391,20 +365,25 @@ async function loadCharts() {
   const diastolic = checkups.map((item) => Number(item.blood_pressure?.split("/")[1]) || null);
   const weights = checkups.map((item) => item.weight);
 
-  tensiChart?.destroy();
-  weightChart?.destroy();
-  tensiChart = new Chart(document.getElementById("chart-tensi"), {
+  combinedChart?.destroy();
+  combinedChart = new Chart(document.getElementById("chart-combined"), {
     type: "line",
     data: { labels, datasets: [
-      { label: "Sistolik", data: systolic, borderColor: "#dc3545" },
-      { label: "Diastolik", data: diastolic, borderColor: "#1a73e8" }
+      { label: "Sistolik", data: systolic, borderColor: "#19385f", backgroundColor: "#19385f", tension: .25, yAxisID: "y" },
+      { label: "Diastolik", data: diastolic, borderColor: "#dc3545", backgroundColor: "#dc3545", tension: .25, yAxisID: "y" },
+      { label: "Berat Badan (kg)", data: weights, borderColor: "#e98f3f", backgroundColor: "#e98f3f", tension: .25, yAxisID: "yWeight" }
     ] },
-    options: { responsive: true, maintainAspectRatio: false }
-  });
-  weightChart = new Chart(document.getElementById("chart-weight"), {
-    type: "line",
-    data: { labels, datasets: [{ label: "Berat badan (kg)", data: weights, borderColor: "#e66a87", fill: false }] },
-    options: { responsive: true, maintainAspectRatio: false }
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { position: "bottom" } },
+      scales: {
+        y: { position: "left", title: { display: true, text: "Tensi (mmHg)" }, grid: { color: "#e6edf2" } },
+        yWeight: { position: "right", title: { display: true, text: "Berat (kg)" }, grid: { drawOnChartArea: false } },
+        x: { grid: { color: "#edf2f5" } }
+      }
+    }
   });
 }
 
@@ -448,12 +427,18 @@ function renderPatientList(errorMessage = "") {
 }
 
 function populateBidanSelect(selectId) {
-  const select = document.getElementById(selectId);
-  if (!select) return;
-  select.innerHTML = (window.bidanPatients || []).length
-    ? '<option value="">Pilih ibu hamil</option>' + window.bidanPatients.map((patient) =>
-      `<option value="${patient.id}">${patient.mother_name}</option>`).join("")
-    : '<option value="">Belum ada pasien</option>';
+  const input = document.getElementById(selectId);
+  if (!input) return;
+  const datalistId = {
+    "bidan-patient-select": "bidan-patient-options",
+    "bidan-chart-patient": "bidan-chart-options",
+    "bidan-history-patient": "bidan-history-options"
+  }[selectId];
+  const datalist = document.getElementById(datalistId);
+  if (!datalist) return;
+  datalist.innerHTML = (window.bidanPatients || []).map((patient) =>
+    `<option value="${escapeHtml(patient.mother_name)}"></option>`
+  ).join("");
 }
 
 async function loadBidanReport() {
@@ -470,16 +455,17 @@ async function loadBidanReport() {
 
 async function prepareBidanPatientViews(selectId, targetId) {
   populateBidanSelect(selectId);
-  const select = document.getElementById(selectId);
+  const input = document.getElementById(selectId);
   const target = document.getElementById(targetId);
   if (!window.bidanPatients) await loadBidanDashboard();
   populateBidanSelect(selectId);
-  select.onchange = async () => {
-    if (!select.value) {
+  input.onchange = input.oninput = async () => {
+    const patient = findBidanPatient(input.value);
+    if (!patient) {
       target.innerHTML = "";
       return;
     }
-    state.patientId = Number(select.value);
+    state.patientId = Number(patient.id);
     if (targetId === "bidan-checkup-detail") {
       const data = await Api.getPatient(state.patientId);
       target.innerHTML = `
@@ -521,33 +507,56 @@ function renderCheckupHistory(checkups) {
     </div>`).join("") : '<div class="empty-state"><p>Belum ada riwayat pemeriksaan.</p></div>';
 }
 
-let bidanTensiChart;
-let bidanWeightChart;
+let bidanCombinedChart;
 
 async function prepareBidanCharts() {
   populateBidanSelect("bidan-chart-patient");
-  const select = document.getElementById("bidan-chart-patient");
-  select.onchange = async () => {
-    if (!select.value) return;
-    const data = await Api.getPatient(Number(select.value));
+  const input = document.getElementById("bidan-chart-patient");
+  input.onchange = input.oninput = async () => {
+    const patient = findBidanPatient(input.value);
+    if (!patient) return;
+    const data = await Api.getPatient(Number(patient.id));
     const checkups = [...data.checkups].reverse();
     const labels = checkups.map((_, index) => `Pemeriksaan ${index + 1}`);
-    bidanTensiChart?.destroy();
-    bidanWeightChart?.destroy();
-    bidanTensiChart = new Chart(document.getElementById("bidan-chart-tensi"), {
+    bidanCombinedChart?.destroy();
+    bidanCombinedChart = new Chart(document.getElementById("bidan-chart-combined"), {
       type: "line",
       data: { labels, datasets: [
-        { label: "Sistolik", data: checkups.map((i) => Number(i.blood_pressure?.split("/")[0]) || null), borderColor: "#dc3545" },
-        { label: "Diastolik", data: checkups.map((i) => Number(i.blood_pressure?.split("/")[1]) || null), borderColor: "#1a73e8" }
+        { label: "Sistolik", data: checkups.map((i) => Number(i.blood_pressure?.split("/")[0]) || null), borderColor: "#19385f", yAxisID: "y", tension: .25 },
+        { label: "Diastolik", data: checkups.map((i) => Number(i.blood_pressure?.split("/")[1]) || null), borderColor: "#dc3545", yAxisID: "y", tension: .25 },
+        { label: "Berat Badan (kg)", data: checkups.map((i) => i.weight), borderColor: "#e98f3f", yAxisID: "yWeight", tension: .25 }
       ] },
-      options: { responsive: true, maintainAspectRatio: false }
-    });
-    bidanWeightChart = new Chart(document.getElementById("bidan-chart-weight"), {
-      type: "line",
-      data: { labels, datasets: [{ label: "Berat badan (kg)", data: checkups.map((i) => i.weight), borderColor: "#e66a87", fill: false }] },
-      options: { responsive: true, maintainAspectRatio: false }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { position: "bottom" } },
+        scales: {
+          y: { position: "left", title: { display: true, text: "Tensi (mmHg)" }, grid: { color: "#e6edf2" } },
+          yWeight: { position: "right", title: { display: true, text: "Berat (kg)" }, grid: { drawOnChartArea: false } },
+          x: { grid: { color: "#edf2f5" } }
+        }
+      }
     });
   };
+}
+
+function findBidanPatient(value) {
+  const normalized = String(value || "").trim().toLowerCase();
+  if (!normalized) return null;
+  return (window.bidanPatients || []).find((patient) =>
+    patient.mother_name.toLowerCase() === normalized
+  ) || (window.bidanPatients || []).find((patient) =>
+    patient.mother_name.toLowerCase().includes(normalized)
+  ) || null;
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 async function showPatientDetail(id) {
@@ -655,7 +664,6 @@ document.getElementById("logout-button").addEventListener("click", logout);
 document.getElementById("profile-form").addEventListener("submit", saveProfile);
 document.getElementById("anc-form").addEventListener("submit", savePregnancy);
 document.getElementById("checkup-form").addEventListener("submit", saveCheckup);
-document.getElementById("mother-monitoring-form").addEventListener("submit", saveMotherMonitoring);
 document.getElementById("register-form").addEventListener("submit", registerPatient);
 document.getElementById("patient-search").addEventListener("input", renderPatientList);
 document.getElementById("toggle-register").addEventListener("click", () => {

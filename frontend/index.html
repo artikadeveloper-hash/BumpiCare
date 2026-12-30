@@ -25,7 +25,6 @@
       <nav class="sidebar-menu">
         <button id="menu-dash" class="menu-item-ibu" data-slide="dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></button>
         <button class="menu-item-ibu" data-slide="mother-report"><i class="fa-solid fa-file-waveform"></i><span>Laporan Ibu Hamil</span></button>
-        <button class="menu-item-ibu" data-slide="mother-monitoring"><i class="fa-solid fa-heart-pulse"></i><span>Pemantauan Ibu</span></button>
         <button class="menu-item-ibu" data-slide="charts"><i class="fa-solid fa-chart-line"></i><span>Grafik Perkembangan</span></button>
         <button class="menu-item-ibu" data-slide="mother-history"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Ibu Hamil</span></button>
         <button class="menu-item-ibu" data-slide="checkups"><i class="fa-solid fa-stethoscope"></i><span>Ajukan Pemeriksaan</span></button>
@@ -170,7 +169,6 @@
             <h3>Menu Jurnal Kehamilan Ibu</h3>
             <div class="menu-grid">
               <button class="menu-item" data-slide="mother-report"><i class="fa-solid fa-file-waveform"></i><span>Laporan Kehamilan</span></button>
-              <button class="menu-item" data-slide="mother-monitoring"><i class="fa-solid fa-heart-pulse"></i><span>Pemantauan Ibu</span></button>
               <button class="menu-item" data-slide="charts"><i class="fa-solid fa-chart-line"></i><span>Grafik Perkembangan</span></button>
               <button class="menu-item" data-slide="mother-history"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Pemeriksaan</span></button>
             </div>
@@ -186,24 +184,6 @@
           <div id="mother-report-content" class="report-grid">
             <div class="card report-loading">Memuat laporan kehamilan...</div>
           </div>
-        </section>
-
-        <section id="mother-monitoring" class="slide">
-          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Pemantauan Ibu Hamil</h2><p>Catat kondisi harian dan kirim pemantauan ke bidan</p></div>
-          <form id="mother-monitoring-form" class="card">
-            <h3>Catatan Pemantauan</h3>
-            <div class="row">
-              <label>Tanggal<input name="monitoring_date" type="date" required></label>
-              <label>Berat Badan (kg)<input name="weight" type="number" step="0.1" min="1"></label>
-            </div>
-            <div class="row">
-              <label>Tensi Darah<input name="blood_pressure" placeholder="120/80"></label>
-              <label>Gerakan Janin<select name="fetus_movement"><option>Aktif (&gt;10x/hari)</option><option>Kurang</option><option>Tidak Terasa</option></select></label>
-            </div>
-            <label>Keluhan atau Perubahan Kondisi<textarea name="complaints" rows="3" placeholder="Contoh: pusing ringan, nyeri, atau perubahan gerakan janin" required></textarea></label>
-            <button class="btn" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim Pemantauan ke Bidan</button>
-          </form>
-          <div class="card monitoring-tip"><i class="fa-solid fa-lightbulb"></i><div><strong>Catatan penting</strong><p>Jika mengalami perdarahan, nyeri hebat, atau gerakan janin tidak terasa, segera hubungi tenaga kesehatan.</p></div></div>
         </section>
 
         <section id="mother-history" class="slide">
@@ -268,8 +248,7 @@
 
         <section id="charts" class="slide">
           <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Grafik Perkembangan</h2></div>
-          <div class="card"><h3>Tensi Darah</h3><canvas id="chart-tensi" height="220"></canvas></div>
-          <div class="card"><h3>Berat Badan</h3><canvas id="chart-weight" height="220"></canvas></div>
+          <div class="card"><h3>Perkembangan Tensi & Berat Badan</h3><p class="chart-caption">Tensi menggunakan skala kiri, berat badan menggunakan skala kanan.</p><canvas id="chart-combined" height="280"></canvas></div>
         </section>
 
         <section id="risk" class="slide">
@@ -339,19 +318,18 @@
 
         <section id="bidan-checkups" class="slide">
           <div class="header mother-header bidan-header"><button class="btn-back" data-slide="bidan">Kembali</button><h2>Pemeriksaan Ibu Hamil</h2><p>Pilih pasien untuk meninjau dan menambah pemeriksaan</p></div>
-          <div class="card"><label>Pilih Ibu Hamil<select id="bidan-patient-select"></select></label><div id="bidan-checkup-detail"></div></div>
+          <div class="card"><label>Pilih atau Ketik Nama Ibu Hamil<input id="bidan-patient-select" list="bidan-patient-options" autocomplete="off" placeholder="Ketik nama ibu hamil..."></label><datalist id="bidan-patient-options"></datalist><div id="bidan-checkup-detail"></div></div>
         </section>
 
         <section id="bidan-charts" class="slide">
           <div class="header mother-header bidan-header"><button class="btn-back" data-slide="bidan">Kembali</button><h2>Grafik Perkembangan Pasien</h2><p>Pilih pasien untuk melihat grafik tensi dan berat badan</p></div>
-          <div class="card"><label>Pilih Ibu Hamil<select id="bidan-chart-patient"></select></label></div>
-          <div class="card"><h3>Tensi Darah</h3><canvas id="bidan-chart-tensi" height="220"></canvas></div>
-          <div class="card"><h3>Berat Badan</h3><canvas id="bidan-chart-weight" height="220"></canvas></div>
+          <div class="card"><label>Pilih atau Ketik Nama Ibu Hamil<input id="bidan-chart-patient" list="bidan-chart-options" autocomplete="off" placeholder="Ketik nama ibu hamil..."></label><datalist id="bidan-chart-options"></datalist></div>
+          <div class="card"><h3>Perkembangan Tensi & Berat Badan</h3><p class="chart-caption">Tensi menggunakan skala kiri, berat badan menggunakan skala kanan.</p><canvas id="bidan-chart-combined" height="280"></canvas></div>
         </section>
 
         <section id="bidan-history" class="slide">
           <div class="header mother-header bidan-header"><button class="btn-back" data-slide="bidan">Kembali</button><h2>Riwayat Ibu Hamil</h2><p>Pilih pasien untuk melihat riwayat pemeriksaan</p></div>
-          <div class="card"><label>Pilih Ibu Hamil<select id="bidan-history-patient"></select></label><div id="bidan-history-content"></div></div>
+          <div class="card"><label>Pilih atau Ketik Nama Ibu Hamil<input id="bidan-history-patient" list="bidan-history-options" autocomplete="off" placeholder="Ketik nama ibu hamil..."></label><datalist id="bidan-history-options"></datalist><div id="bidan-history-content"></div></div>
         </section>
       </div>
     </main>
