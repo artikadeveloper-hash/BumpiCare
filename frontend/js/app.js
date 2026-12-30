@@ -385,7 +385,7 @@ function renderMotherHistory() {
         <article class="timeline-item">
           <div class="timeline-dot"></div>
           <time>${formatDate(item.created_at)}</time>
-          <h4>${item.request_type ? "Pengajuan Pemeriksaan" : "Pemeriksaan"}</h4>
+          <h4><span class="history-source source-ibu"><i class="fa-solid fa-person-pregnant"></i> Ibu Hamil</span>${item.request_type ? "Pengajuan Pemeriksaan" : "Pemeriksaan"}</h4>
           <p>Berat: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</p>
           <p>${formatComplaintText(item.complaints)}</p>
           <small>${item.treatment || "Menunggu tindak lanjut bidan"}</small>
@@ -719,6 +719,10 @@ function renderCheckupHistory(checkups) {
   return checkups.length ? checkups.map((item) => `
     <div class="history-item">
       <strong>${formatDate(item.created_at)}</strong>
+      <span class="history-source ${item.request_type || item.request_datetime ? "source-ibu" : "source-bidan"}">
+        <i class="fa-solid ${item.request_type || item.request_datetime ? "fa-person-pregnant" : "fa-user-nurse"}"></i>
+        ${item.request_type || item.request_datetime ? "Ibu Hamil" : "Bidan"}
+      </span>
       <div>BB: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</div>
       <div>${formatComplaintText(item.complaints)}</div>
       <small>${item.treatment || "Menunggu tindak lanjut"}</small>
@@ -815,6 +819,10 @@ async function showPatientDetail(id) {
     ${data.checkups.length ? data.checkups.map((item) => `
       <div class="history-item">
         <strong>${item.created_at}</strong>
+        <span class="history-source ${item.request_type || item.request_datetime ? "source-ibu" : "source-bidan"}">
+          <i class="fa-solid ${item.request_type || item.request_datetime ? "fa-person-pregnant" : "fa-user-nurse"}"></i>
+          ${item.request_type || item.request_datetime ? "Ibu Hamil" : "Bidan"}
+        </span>
         <div>BB: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</div>
         <div>Keluhan: ${formatComplaintText(item.complaints)} | Penanganan: ${item.treatment || "-"}</div>
       </div>`).join("") : "<p>Belum ada pemeriksaan.</p>"}

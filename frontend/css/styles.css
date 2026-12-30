@@ -320,6 +320,20 @@ input:focus, select:focus, textarea:focus { border-color: #86aec9; box-shadow: 0
 .timeline-item h4 { color: var(--navy); margin: 5px 0 8px; }
 .timeline-item p { color: #53657a; margin: 4px 0; }
 .timeline-item small { color: var(--muted); }
+.history-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 8px 6px 0;
+  padding: 5px 9px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.source-ibu { color: #315d82; background: #edf5f8; }
+.source-bidan { color: #9d3038; background: #fff3f4; }
+.timeline-item h4 { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 .empty-state { padding: 34px 18px; text-align: center; color: var(--muted); }
 .empty-state i { color: #90aec2; font-size: 34px; }
 .app-toast {
