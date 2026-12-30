@@ -54,6 +54,13 @@ const Api = {
     return data;
   },
 
+  async logout() {
+    await this.initialize();
+    if (!this.client) return;
+    const { error } = await this.client.auth.signOut();
+    if (error) throw new Error(error.message);
+  },
+
   async login(payload) {
     await this.initialize();
     if (!this.client) {

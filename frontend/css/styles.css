@@ -285,6 +285,20 @@ input:focus, select:focus, textarea:focus { border-color: #86aec9; box-shadow: 0
 .report-summary { grid-column: 1 / -1; background: linear-gradient(120deg, #fff, #f2f7fa); }
 .report-summary p { color: #53657a; line-height: 1.55; }
 .chart-caption { margin: -8px 0 18px; color: var(--muted); font-size: 12px; }
+.history-filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.history-filter-card { min-height: 180px; }
+.report-patient-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf1f4;
+}
+.report-patient-row:last-child { border-bottom: 0; }
+.report-patient-row strong, .report-patient-row small { display: block; }
+.report-patient-row small { color: var(--muted); margin-top: 3px; }
+.report-count { flex: 0 0 auto; padding: 6px 9px; border-radius: 99px; color: var(--blue-dark); background: #edf5f8; font-size: 11px; font-weight: 700; }
 .complaint-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -625,6 +639,36 @@ input:focus, select:focus, textarea:focus { border-color: #86aec9; box-shadow: 0
   text-decoration: none;
 }
 .about-contact-list { display: grid; gap: 10px; margin-top: 10px; }
+.about-contact-card {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #f1c7cb;
+  border-radius: 12px;
+  background: #fff7f7;
+}
+.about-contact-card > span { display: flex; align-items: center; gap: 9px; color: #9d3038; font-size: 12px; }
+.about-contact-card > span i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #f9dfe1; }
+.developer-contact-card { border-color: #bfd2df; background: #edf5f8; }
+.developer-contact-card > span { color: var(--blue-dark); }
+.developer-contact-card > span i { background: #dcebf3; }
+.contact-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+}
+.whatsapp-action { background: #25d366; }
+.phone-action { background: #315d82; }
 .about-help-number.about-developer-number {
   border-color: #bfd2df;
   color: var(--blue-dark);
@@ -757,7 +801,13 @@ input:focus, select:focus, textarea:focus { border-color: #86aec9; box-shadow: 0
   .report-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 760px) {
+  .history-filter-grid { grid-template-columns: 1fr; }
   .complaint-options { grid-template-columns: 1fr; }
+  .about-contact-card {
+    grid-template-columns: 1fr;
+  }
+  .about-contact-card > span { margin-bottom: 4px; }
+  .contact-action { width: 100%; }
   .about-toggle {
     right: 12px;
     top: 12px;

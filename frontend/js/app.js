@@ -58,9 +58,14 @@ function enterApp(role, name, patientId) {
   }
 }
 
-function logout() {
+async function logout() {
   Object.assign(state, { role: null, patientId: null, patientName: null });
   clearInterval(notificationTimer);
+  try {
+    await Api.logout();
+  } catch (error) {
+    console.warn("Sesi Supabase belum dapat ditutup:", error);
+  }
   document.getElementById("app-wrapper").classList.add("no-sidebar");
   showSlide("role");
 }
@@ -242,7 +247,9 @@ async function saveCheckup(event) {
     const complaints = new FormData(event.target).getAll("complaints");
     if (!complaints.length) return showToast("Pilih minimal satu keluhan atau 'Tidak ada keluhan'.", "error");
     payload.complaints = JSON.stringify(complaints);
-    payload.request_datetime = payload.request_datetime;
+    ["pregnancy_age_weeks"].forEach((key) => {
+      payload[key] = payload[key] === "" ? null : Number(payload[key]);
+    });
     payload.treatment = `Menunggu tindak lanjut bidan.${payload.treatment ? ` Catatan ibu: ${payload.treatment}` : ""}`;
   } else {
     ["weight", "blood_sugar", "hemoglobin", "trimester"].forEach((key) => {
@@ -257,7 +264,7 @@ async function saveCheckup(event) {
     const input = document.querySelector("#checkup-form [name='pregnancy_age_weeks']");
     if (!hpht || !input) return;
     const days = Math.max(0, Math.floor((Date.now() - new Date(`${hpht}T00:00:00`).getTime()) / 86400000));
-    input.value = Math.min(42, Math.floor(days / 7));
+    input.value = Math.min(42, Math.max(1, Math.floor(days / 7)));
   }
 
   try {
@@ -360,8 +367,21 @@ async function loadMotherHistory() {
   const container = document.getElementById("mother-history-content");
   try {
     const data = await Api.getPatient(state.patientId);
-    container.innerHTML = data.checkups.length
-      ? data.checkups.map((item) => `
+    window.motherHistoryData = data.checkups || [];
+    populateHistoryFilters("mother-history-year", "mother-history-month");
+    renderMotherHistory();
+  } catch (error) {
+    container.innerHTML = `<p class="report-error">${error.message}</p>`;
+  }
+}
+
+function renderMotherHistory() {
+  const container = document.getElementById("mother-history-content");
+  const year = document.getElementById("mother-history-year").value;
+  const month = document.getElementById("mother-history-month").value;
+  const checkups = filterHistoryByPeriod(window.motherHistoryData || [], year, month);
+  container.innerHTML = checkups.length
+      ? checkups.map((item) => `
         <article class="timeline-item">
           <div class="timeline-dot"></div>
           <time>${formatDate(item.created_at)}</time>
@@ -371,9 +391,6 @@ async function loadMotherHistory() {
           <small>${item.treatment || "Menunggu tindak lanjut bidan"}</small>
         </article>`).join("")
       : '<div class="empty-state"><i class="fa-solid fa-clock-rotate-left"></i><p>Belum ada riwayat pemantauan atau pemeriksaan.</p></div>';
-  } catch (error) {
-    container.innerHTML = `<p class="report-error">${error.message}</p>`;
-  }
 
   let notificationTimer;
 
@@ -587,11 +604,30 @@ async function loadBidanReport() {
   const container = document.getElementById("bidan-report-content");
   if (!window.bidanPatients) await loadBidanDashboard();
   const patients = window.bidanPatients || [];
+  const patientDetails = await Promise.all(patients.map(async (patient) => {
+    try {
+      const data = await Api.getPatient(patient.id);
+      return { patient, data };
+    } catch {
+      return { patient, data: { checkups: [], pregnancy: null } };
+    }
+  }));
+  const totalCheckups = patientDetails.reduce((sum, item) => sum + item.data.checkups.length, 0);
+  const totalRequests = patientDetails.reduce((sum, item) =>
+    sum + item.data.checkups.filter((checkup) => checkup.request_type || checkup.request_datetime).length, 0);
   container.innerHTML = patients.length
     ? `
       <article class="card report-card"><i class="fa-solid fa-person-pregnant"></i><span>Total Ibu Hamil</span><strong>${patients.length}</strong></article>
-      <article class="card report-card"><i class="fa-solid fa-stethoscope"></i><span>Pasien Aktif</span><strong>${patients.filter((p) => p.hpht).length}</strong></article>
-      <article class="card report-summary"><h3>Laporan Pasien</h3>${patients.map((p) => `<p><strong>${p.mother_name}</strong> - HPHT: ${p.hpht || "-"} | Gravida: ${p.gravida || "-"} | Para: ${p.para || "-"}</p>`).join("")}</article>`
+      <article class="card report-card"><i class="fa-solid fa-stethoscope"></i><span>Total Pemeriksaan</span><strong>${totalCheckups}</strong></article>
+      <article class="card report-card"><i class="fa-solid fa-paper-plane"></i><span>Pengajuan Masuk</span><strong>${totalRequests}</strong></article>
+      <article class="card report-summary">
+        <h3>Ringkasan Rekam Medis</h3>
+        ${patientDetails.map(({ patient, data }) => `
+          <div class="report-patient-row">
+            <div><strong>${escapeHtml(patient.mother_name)}</strong><small>HPHT: ${patient.hpht || "-"} | Gravida: ${patient.gravida || "-"} | Para: ${patient.para || "-"}</small></div>
+            <span class="report-count">${data.checkups.length} pemeriksaan</span>
+          </div>`).join("")}
+      </article>`
     : '<div class="card report-error">Belum ada data ibu hamil untuk dibuatkan laporan.</div>';
 }
 
@@ -645,9 +681,38 @@ async function prepareBidanPatientViews(selectId, targetId) {
       });
     } else {
       const data = await Api.getPatient(state.patientId);
-      target.innerHTML = renderCheckupHistory(data.checkups);
+      window.bidanHistoryData = data.checkups || [];
+      populateHistoryFilters("bidan-history-year", "bidan-history-month");
+      renderBidanHistory();
     }
   };
+}
+
+function populateHistoryFilters(yearId, monthId) {
+  const yearSelect = document.getElementById(yearId);
+  const monthSelect = document.getElementById(monthId);
+  const source = yearId === "mother-history-year"
+    ? window.motherHistoryData || []
+    : window.bidanHistoryData || [];
+  const years = [...new Set(source.map((item) => new Date(item.created_at).getFullYear()).filter(Number.isFinite))].sort((a, b) => b - a);
+  yearSelect.innerHTML = '<option value="">Semua Tahun</option>' + years.map((year) => `<option value="${year}">${year}</option>`).join("");
+  monthSelect.innerHTML = '<option value="">Semua Bulan</option>' +
+    Array.from({ length: 12 }, (_, index) => `<option value="${index + 1}">${new Date(2000, index, 1).toLocaleDateString("id-ID", { month: "long" })}</option>`).join("");
+}
+
+function filterHistoryByPeriod(records, year, month) {
+  return records.filter((item) => {
+    const date = new Date(item.created_at);
+    return (!year || date.getFullYear() === Number(year)) &&
+      (!month || date.getMonth() + 1 === Number(month));
+  });
+}
+
+function renderBidanHistory() {
+  const year = document.getElementById("bidan-history-year").value;
+  const month = document.getElementById("bidan-history-month").value;
+  document.getElementById("bidan-history-content").innerHTML =
+    renderCheckupHistory(filterHistoryByPeriod(window.bidanHistoryData || [], year, month));
 }
 
 function renderCheckupHistory(checkups) {
@@ -892,6 +957,11 @@ document.getElementById("toggle-register").addEventListener("click", () => {
   const form = document.getElementById("register-form");
   form.style.display = form.style.display === "none" ? "block" : "none";
 });
+
+document.getElementById("mother-history-year").addEventListener("change", renderMotherHistory);
+document.getElementById("mother-history-month").addEventListener("change", renderMotherHistory);
+document.getElementById("bidan-history-year").addEventListener("change", renderBidanHistory);
+document.getElementById("bidan-history-month").addEventListener("change", renderBidanHistory);
 
 document.getElementById("notification-toggle").addEventListener("click", () => {
   const panel = document.getElementById("notification-panel");

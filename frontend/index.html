@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20261230-5">
+  <link rel="stylesheet" href="/css/styles.css?v=20261230-7">
 </head>
 <body>
   <div id="app-wrapper" class="no-sidebar">
@@ -90,9 +90,21 @@
               <p><strong>Versi aplikasi:</strong> v1.0</p>
               <p>Jika mengalami kendala teknis atau membutuhkan layanan darurat, hubungi kontak berikut:</p>
               <div class="about-contact-list">
-                <a class="about-help-number" href="tel:+6287785514574"><i class="fa-solid fa-user-nurse"></i><span>Bidan Cecil<strong>087785514574</strong></span></a>
-                <a class="about-help-number" href="tel:+6281216676844"><i class="fa-solid fa-user-nurse"></i><span>Bidan Intan<strong>0812-1667-6844</strong></span></a>
-                <a class="about-help-number about-developer-number" href="tel:+6285137983754"><i class="fa-solid fa-code"></i><span>Nomor Developer / Bantuan Teknis<strong>085137983754</strong></span></a>
+                <div class="about-contact-card">
+                  <span><i class="fa-solid fa-user-nurse"></i><strong>Bidan Cecil</strong></span>
+                  <a href="https://wa.me/6287785514574" target="_blank" rel="noopener" class="contact-action whatsapp-action"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                  <a href="tel:+6287785514574" class="contact-action phone-action"><i class="fa-solid fa-phone"></i> Telepon</a>
+                </div>
+                <div class="about-contact-card">
+                  <span><i class="fa-solid fa-user-nurse"></i><strong>Bidan Intan</strong></span>
+                  <a href="https://wa.me/6281216676844" target="_blank" rel="noopener" class="contact-action whatsapp-action"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                  <a href="tel:+6281216676844" class="contact-action phone-action"><i class="fa-solid fa-phone"></i> Telepon</a>
+                </div>
+                <div class="about-contact-card developer-contact-card">
+                  <span><i class="fa-solid fa-code"></i><strong>Nomor Developer / Bantuan Teknis</strong></span>
+                  <a href="https://wa.me/6285137983754" target="_blank" rel="noopener" class="contact-action whatsapp-action"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                  <a href="tel:+6285137983754" class="contact-action phone-action"><i class="fa-solid fa-phone"></i> Telepon</a>
+                </div>
               </div>
             </section>
           </div>
@@ -247,7 +259,13 @@
 
         <section id="mother-history" class="slide">
           <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Riwayat Ibu Hamil</h2><p>Riwayat pemantauan, pemeriksaan, dan tindak lanjut</p></div>
-          <div class="card"><div id="mother-history-content">Memuat riwayat...</div></div>
+          <div class="card history-filter-card">
+            <div class="history-filter-grid">
+              <label>Tahun<select id="mother-history-year"><option value="">Semua Tahun</option></select></label>
+              <label>Bulan<select id="mother-history-month"><option value="">Semua Bulan</option></select></label>
+            </div>
+            <div id="mother-history-content">Memuat riwayat...</div>
+          </div>
         </section>
 
         <section id="profile" class="slide">
@@ -296,7 +314,7 @@
             <h3>Pengajuan Pemeriksaan & Pemantauan</h3>
             <div class="row">
               <label>Tanggal &amp; Slot Waktu Pengajuan<input name="request_datetime" type="datetime-local" required></label>
-              <label>Usia Kehamilan (minggu)<input name="pregnancy_age_weeks" type="number" min="1" max="42" readonly></label>
+              <label>Usia Kehamilan (minggu)<input name="pregnancy_age_weeks" type="number" min="1" max="42" placeholder="Otomatis dari HPHT atau isi manual"></label>
             </div>
             <label>Jenis Kunjungan<select name="request_type" required><option value="">Pilih jenis kunjungan</option><option>Kunjungan Rutin Trimester 1</option><option>Kunjungan Rutin Trimester 2</option><option>Kunjungan Rutin Trimester 3</option><option>Keluhan Khusus</option></select></label>
             <fieldset class="complaint-options">
@@ -402,7 +420,15 @@
 
         <section id="bidan-history" class="slide">
           <div class="header mother-header bidan-header"><button class="btn-back" data-slide="bidan">Kembali</button><h2>Riwayat Ibu Hamil</h2><p>Pilih pasien untuk melihat riwayat pemeriksaan</p></div>
-          <div class="card"><label>Pilih atau Ketik Nama Ibu Hamil<input id="bidan-history-patient" list="bidan-history-options" autocomplete="off" placeholder="Ketik nama ibu hamil..."></label><datalist id="bidan-history-options"></datalist><div id="bidan-history-content"></div></div>
+          <div class="card">
+            <label>Pilih atau Ketik Nama Ibu Hamil<input id="bidan-history-patient" list="bidan-history-options" autocomplete="off" placeholder="Ketik nama ibu hamil..."></label>
+            <datalist id="bidan-history-options"></datalist>
+            <div class="history-filter-grid">
+              <label>Tahun<select id="bidan-history-year"><option value="">Semua Tahun</option></select></label>
+              <label>Bulan<select id="bidan-history-month"><option value="">Semua Bulan</option></select></label>
+            </div>
+            <div id="bidan-history-content"></div>
+          </div>
         </section>
       </div>
     </main>
@@ -410,7 +436,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
   <script src="/vendor/supabase.js"></script>
-  <script src="/js/api.js?v=20261230-5"></script>
-  <script src="/js/app.js?v=20261230-5"></script>
+  <script src="/js/api.js?v=20261230-7"></script>
+  <script src="/js/app.js?v=20261230-7"></script>
 </body>
 </html>
