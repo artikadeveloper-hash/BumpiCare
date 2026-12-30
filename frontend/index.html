@@ -31,6 +31,10 @@
         <button class="menu-item-ibu" data-slide="checkups"><i class="fa-solid fa-stethoscope"></i><span>Ajukan Pemeriksaan</span></button>
         <button class="menu-item-ibu" data-slide="risk"><i class="fa-solid fa-triangle-exclamation"></i><span>Deteksi Risiko</span></button>
         <button class="menu-item-bidan" data-slide="bidan"><i class="fa-solid fa-user-nurse"></i><span>Daftar Pasien Bidan</span></button>
+        <button class="menu-item-bidan" data-slide="bidan-report"><i class="fa-solid fa-file-waveform"></i><span>Laporan Ibu Hamil</span></button>
+        <button class="menu-item-bidan" data-slide="bidan-checkups"><i class="fa-solid fa-stethoscope"></i><span>Pemeriksaan Ibu Hamil</span></button>
+        <button class="menu-item-bidan" data-slide="bidan-charts"><i class="fa-solid fa-chart-line"></i><span>Grafik Perkembangan</span></button>
+        <button class="menu-item-bidan" data-slide="bidan-history"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Ibu Hamil</span></button>
       </nav>
       <button class="btn-logout" id="logout-button"><i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span></button>
     </aside>
@@ -346,6 +350,28 @@
             <div id="patient-list"></div>
           </div>
           <div id="patient-detail" class="card" style="display:none"></div>
+        </section>
+
+        <section id="bidan-report" class="slide">
+          <div class="header mother-header bidan-header"><button class="btn-back" data-slide="bidan">Kembali</button><h2>Laporan Ibu Hamil</h2><p>Ringkasan data dan pemeriksaan pasien</p></div>
+          <div id="bidan-report-content" class="report-grid"><div class="card">Memuat laporan...</div></div>
+        </section>
+
+        <section id="bidan-checkups" class="slide">
+          <div class="header mother-header bidan-header"><button class="btn-back" data-slide="bidan">Kembali</button><h2>Pemeriksaan Ibu Hamil</h2><p>Pilih pasien untuk meninjau dan menambah pemeriksaan</p></div>
+          <div class="card"><label>Pilih Ibu Hamil<select id="bidan-patient-select"></select></label><div id="bidan-checkup-detail"></div></div>
+        </section>
+
+        <section id="bidan-charts" class="slide">
+          <div class="header mother-header bidan-header"><button class="btn-back" data-slide="bidan">Kembali</button><h2>Grafik Perkembangan Pasien</h2><p>Pilih pasien untuk melihat grafik tensi dan berat badan</p></div>
+          <div class="card"><label>Pilih Ibu Hamil<select id="bidan-chart-patient"></select></label></div>
+          <div class="card"><h3>Tensi Darah</h3><canvas id="bidan-chart-tensi" height="220"></canvas></div>
+          <div class="card"><h3>Berat Badan</h3><canvas id="bidan-chart-weight" height="220"></canvas></div>
+        </section>
+
+        <section id="bidan-history" class="slide">
+          <div class="header mother-header bidan-header"><button class="btn-back" data-slide="bidan">Kembali</button><h2>Riwayat Ibu Hamil</h2><p>Pilih pasien untuk melihat riwayat pemeriksaan</p></div>
+          <div class="card"><label>Pilih Ibu Hamil<select id="bidan-history-patient"></select></label><div id="bidan-history-content"></div></div>
         </section>
       </div>
     </main>

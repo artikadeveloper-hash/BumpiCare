@@ -28,6 +28,10 @@ function showSlide(slideId) {
   if (slideId === "mother-report") loadMotherReport();
   if (slideId === "mother-monitoring") prepareMotherMonitoring();
   if (slideId === "mother-history") loadMotherHistory();
+  if (slideId === "bidan-report") loadBidanReport();
+  if (slideId === "bidan-checkups") prepareBidanPatientViews("bidan-patient-select", "bidan-checkup-detail");
+  if (slideId === "bidan-charts") prepareBidanCharts();
+  if (slideId === "bidan-history") prepareBidanPatientViews("bidan-history-patient", "bidan-history-content");
 }
 
 function enterApp(role, name, patientId) {
@@ -413,14 +417,19 @@ async function loadRisk() {
 
 async function loadBidanDashboard() {
   if (state.role !== "bidan") return;
-  const [stats, patients] = await Promise.all([Api.getStats(), Api.getPatients()]);
-  document.getElementById("bidan-total").textContent = stats.total;
-  document.getElementById("bidan-risk").textContent = stats.highRisk;
-  window.bidanPatients = patients;
-  renderPatientList();
+  try {
+    const [stats, patients] = await Promise.all([Api.getStats(), Api.getPatients()]);
+    document.getElementById("bidan-total").textContent = stats.total;
+    document.getElementById("bidan-risk").textContent = stats.highRisk;
+    window.bidanPatients = patients;
+    renderPatientList();
+  } catch (error) {
+    window.bidanPatients = [];
+    renderPatientList(error.message);
+  }
 }
 
-function renderPatientList() {
+function renderPatientList(errorMessage = "") {
   const query = document.getElementById("patient-search").value.toLowerCase();
   const filtered = (window.bidanPatients || []).filter((patient) =>
     `${patient.mother_name} ${patient.nik || ""}`.toLowerCase().includes(query)
@@ -432,7 +441,110 @@ function renderPatientList() {
         <div><strong>${patient.mother_name}</strong><br><small>NIK: ${patient.nik || "-"}</small></div>
         <button onclick="showPatientDetail(${patient.id})">Lihat Rekam Medis</button>
       </div>`).join("")
-    : "<p>Tidak ada pasien ditemukan.</p>";
+    : `<div class="empty-state"><i class="fa-solid fa-users"></i><p>${errorMessage ? `Data pasien gagal dimuat: ${errorMessage}` : "Belum ada pasien terdaftar atau data belum sinkron."}</p></div>`;
+}
+
+function populateBidanSelect(selectId) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+  select.innerHTML = (window.bidanPatients || []).length
+    ? '<option value="">Pilih ibu hamil</option>' + window.bidanPatients.map((patient) =>
+      `<option value="${patient.id}">${patient.mother_name}</option>`).join("")
+    : '<option value="">Belum ada pasien</option>';
+}
+
+async function loadBidanReport() {
+  const container = document.getElementById("bidan-report-content");
+  if (!window.bidanPatients) await loadBidanDashboard();
+  const patients = window.bidanPatients || [];
+  container.innerHTML = patients.length
+    ? `
+      <article class="card report-card"><i class="fa-solid fa-person-pregnant"></i><span>Total Ibu Hamil</span><strong>${patients.length}</strong></article>
+      <article class="card report-card"><i class="fa-solid fa-stethoscope"></i><span>Pasien Aktif</span><strong>${patients.filter((p) => p.hpht).length}</strong></article>
+      <article class="card report-summary"><h3>Laporan Pasien</h3>${patients.map((p) => `<p><strong>${p.mother_name}</strong> - HPHT: ${p.hpht || "-"} | Gravida: ${p.gravida || "-"} | Para: ${p.para || "-"}</p>`).join("")}</article>`
+    : '<div class="card report-error">Belum ada data ibu hamil untuk dibuatkan laporan.</div>';
+}
+
+async function prepareBidanPatientViews(selectId, targetId) {
+  populateBidanSelect(selectId);
+  const select = document.getElementById(selectId);
+  const target = document.getElementById(targetId);
+  if (!window.bidanPatients) await loadBidanDashboard();
+  populateBidanSelect(selectId);
+  select.onchange = async () => {
+    if (!select.value) {
+      target.innerHTML = "";
+      return;
+    }
+    state.patientId = Number(select.value);
+    if (targetId === "bidan-checkup-detail") {
+      const data = await Api.getPatient(state.patientId);
+      target.innerHTML = `
+        <div class="history-item"><strong>${data.patient.mother_name}</strong><p>Riwayat pemeriksaan: ${data.checkups.length} catatan</p></div>
+        <div id="bidan-selected-history">${renderCheckupHistory(data.checkups)}</div>
+        <form id="bidan-selected-checkup-form" class="card">
+          <h3>Tambah Pemeriksaan</h3>
+          <div class="row">
+            <label>Berat Badan (kg)<input name="weight" type="number" step="0.1"></label>
+            <label>Tensi<input name="blood_pressure" placeholder="120/80"></label>
+          </div>
+          <label>Keluhan<textarea name="complaints" rows="2"></textarea></label>
+          <label>Penanganan<textarea name="treatment" rows="2"></textarea></label>
+          <button class="btn btn-petugas" type="submit">Simpan Pemeriksaan</button>
+        </form>`;
+      document.getElementById("bidan-selected-checkup-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const payload = Object.fromEntries(new FormData(event.target).entries());
+        payload.weight = payload.weight === "" ? null : Number(payload.weight);
+        await Api.createCheckup(state.patientId, payload);
+        showToast("Pemeriksaan berhasil disimpan.", "success");
+        event.target.reset();
+        await prepareBidanPatientViews(selectId, targetId);
+      });
+    } else {
+      const data = await Api.getPatient(state.patientId);
+      target.innerHTML = renderCheckupHistory(data.checkups);
+    }
+  };
+}
+
+function renderCheckupHistory(checkups) {
+  return checkups.length ? checkups.map((item) => `
+    <div class="history-item">
+      <strong>${formatDate(item.created_at)}</strong>
+      <div>BB: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</div>
+      <div>${item.complaints || "-"}</div>
+      <small>${item.treatment || "Menunggu tindak lanjut"}</small>
+    </div>`).join("") : '<div class="empty-state"><p>Belum ada riwayat pemeriksaan.</p></div>';
+}
+
+let bidanTensiChart;
+let bidanWeightChart;
+
+async function prepareBidanCharts() {
+  populateBidanSelect("bidan-chart-patient");
+  const select = document.getElementById("bidan-chart-patient");
+  select.onchange = async () => {
+    if (!select.value) return;
+    const data = await Api.getPatient(Number(select.value));
+    const checkups = [...data.checkups].reverse();
+    const labels = checkups.map((_, index) => `Pemeriksaan ${index + 1}`);
+    bidanTensiChart?.destroy();
+    bidanWeightChart?.destroy();
+    bidanTensiChart = new Chart(document.getElementById("bidan-chart-tensi"), {
+      type: "line",
+      data: { labels, datasets: [
+        { label: "Sistolik", data: checkups.map((i) => Number(i.blood_pressure?.split("/")[0]) || null), borderColor: "#dc3545" },
+        { label: "Diastolik", data: checkups.map((i) => Number(i.blood_pressure?.split("/")[1]) || null), borderColor: "#1a73e8" }
+      ] },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+    bidanWeightChart = new Chart(document.getElementById("bidan-chart-weight"), {
+      type: "line",
+      data: { labels, datasets: [{ label: "Berat badan (kg)", data: checkups.map((i) => i.weight), borderColor: "#e66a87", fill: false }] },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  };
 }
 
 async function showPatientDetail(id) {
