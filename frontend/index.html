@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20261230-2">
+  <link rel="stylesheet" href="/css/styles.css?v=20261230-5">
 </head>
 <body>
   <div id="app-wrapper" class="no-sidebar">
@@ -36,17 +36,68 @@
         <button class="menu-item-ibu" data-slide="mother-history"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Ibu Hamil</span></button>
         <button class="menu-item-ibu" data-slide="checkups"><i class="fa-solid fa-stethoscope"></i><span>Ajukan Pemeriksaan</span></button>
         <button class="menu-item-ibu" data-slide="risk"><i class="fa-solid fa-triangle-exclamation"></i><span>Deteksi Risiko</span></button>
+        <button id="about-sidebar-button" class="menu-item-ibu" type="button"><i class="fa-solid fa-circle-info"></i><span>Tentang Website</span></button>
         <button class="menu-item-bidan" data-slide="bidan"><i class="fa-solid fa-user-nurse"></i><span>Daftar Pasien Bidan</span></button>
         <button class="menu-item-bidan" data-slide="bidan-report"><i class="fa-solid fa-file-waveform"></i><span>Laporan Ibu Hamil</span></button>
         <button class="menu-item-bidan" data-slide="bidan-checkups"><i class="fa-solid fa-stethoscope"></i><span>Pemeriksaan Ibu Hamil</span></button>
         <button class="menu-item-bidan" data-slide="bidan-charts"><i class="fa-solid fa-chart-line"></i><span>Grafik Perkembangan</span></button>
         <button class="menu-item-bidan" data-slide="bidan-history"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Ibu Hamil</span></button>
+        <button id="about-sidebar-button-bidan" class="menu-item-bidan" type="button"><i class="fa-solid fa-circle-info"></i><span>Tentang Website</span></button>
       </nav>
       <button class="btn-logout" id="logout-button"><i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span></button>
     </aside>
 
     <main class="main-content">
-      <a class="emergency-contact" href="tel:+6287785514574"><i class="fa-solid fa-phone-volume"></i><span><small>Nomor Darurat Bidan</small><strong>087785514574</strong></span></a>
+      <div id="about-modal" class="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+        <div class="about-modal-card">
+          <div class="about-modal-header">
+            <div><span class="about-kicker">Identitas Aplikasi</span><h2 id="about-title">Tentang BumpiCare</h2></div>
+            <button id="about-close" type="button" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="about-modal-body">
+            <section>
+              <h3>Identitas &amp; Tujuan Aplikasi</h3>
+              <p>BumpiCare adalah buku kesehatan ibu hamil digital untuk memantau kehamilan, riwayat pemeriksaan, dan deteksi dini risiko kehamilan.</p>
+              <p><strong>Manfaat utama:</strong> memudahkan ibu hamil dan bidan saling terhubung serta mencatat perkembangan kesehatan secara berkala.</p>
+            </section>
+            <section>
+              <h3>Landasan Standar Medis</h3>
+              <p>Parameter, jadwal kunjungan, dan skrining disusun mengacu pada Pedoman Pelayanan Antenatal Terpadu Kementerian Kesehatan RI serta WHO Recommendations on Antenatal Care for a Positive Pregnancy Experience.</p>
+            </section>
+            <section>
+              <h3>Ringkasan Fitur Utama</h3>
+              <ul>
+                <li><strong>Laporan Ibu Hamil:</strong> ringkasan kondisi dan kemajuan kehamilan.</li>
+                <li><strong>Grafik Perkembangan:</strong> visualisasi tensi darah dan berat badan.</li>
+                <li><strong>Riwayat Ibu Hamil:</strong> rekam pemantauan, pemeriksaan, dan tindak lanjut.</li>
+                <li><strong>Ajukan Pemeriksaan:</strong> kirim kebutuhan pemeriksaan kepada bidan.</li>
+                <li><strong>Deteksi Risiko:</strong> alat bantu pemantauan awal berbasis data tercatat.</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Tim Pengembang &amp; Mitra Layanan</h3>
+              <p><strong>Penyusun:</strong> Muhammad Syafii (NIM 25119010)</p>
+              <p><strong>Institusi/program studi:</strong> Universitas Sunan Gresik — Informatika Kesehatan</p>
+              <p><strong>Bidan mitra:</strong> Cecil dan Intan, terhubung melalui fitur pemeriksaan dan nomor darurat.</p>
+            </section>
+            <section class="about-warning">
+              <h3>Penafian Medis &amp; Privasi</h3>
+              <p>Hasil Deteksi Risiko dan grafik bersifat sebagai alat bantu pemantauan awal, bukan pengganti diagnosis langsung dokter atau bidan. Dalam keadaan darurat, segera hubungi bidan atau fasilitas kesehatan terdekat.</p>
+              <p>Data rekam kehamilan digunakan hanya untuk keperluan pemantauan kesehatan pengguna.</p>
+            </section>
+            <section>
+              <h3>Versi &amp; Bantuan Teknis</h3>
+              <p><strong>Versi aplikasi:</strong> v1.0</p>
+              <p>Jika mengalami kendala teknis atau membutuhkan layanan darurat, hubungi kontak berikut:</p>
+              <div class="about-contact-list">
+                <a class="about-help-number" href="tel:+6287785514574"><i class="fa-solid fa-user-nurse"></i><span>Bidan Cecil<strong>087785514574</strong></span></a>
+                <a class="about-help-number" href="tel:+6281216676844"><i class="fa-solid fa-user-nurse"></i><span>Bidan Intan<strong>0812-1667-6844</strong></span></a>
+                <a class="about-help-number about-developer-number" href="tel:+6285137983754"><i class="fa-solid fa-code"></i><span>Nomor Developer / Bantuan Teknis<strong>085137983754</strong></span></a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
       <div class="app-container">
         <section id="role" class="slide active">
           <div class="public-page">
@@ -244,11 +295,21 @@
           <form id="checkup-form" class="card">
             <h3>Pengajuan Pemeriksaan & Pemantauan</h3>
             <div class="row">
-              <label>Jenis Pengajuan<select name="request_type" required><option>Pemeriksaan ANC</option><option>Pemantauan rutin</option><option>Konsultasi keluhan</option><option>Pemeriksaan darurat</option></select></label>
-              <label>Tanggal yang Diinginkan<input name="request_date" type="date" required></label>
+              <label>Tanggal &amp; Slot Waktu Pengajuan<input name="request_datetime" type="datetime-local" required></label>
+              <label>Usia Kehamilan (minggu)<input name="pregnancy_age_weeks" type="number" min="1" max="42" readonly></label>
             </div>
-            <label>Keluhan<textarea name="complaints" rows="2" required></textarea></label>
-            <label>Catatan untuk Bidan<textarea name="treatment" rows="2" placeholder="Contoh: waktu konsultasi yang diharapkan"></textarea></label>
+            <label>Jenis Kunjungan<select name="request_type" required><option value="">Pilih jenis kunjungan</option><option>Kunjungan Rutin Trimester 1</option><option>Kunjungan Rutin Trimester 2</option><option>Kunjungan Rutin Trimester 3</option><option>Keluhan Khusus</option></select></label>
+            <fieldset class="complaint-options">
+              <legend>Keluhan Utama</legend>
+              <label><input type="checkbox" name="complaints" value="Tidak ada keluhan"> Tidak ada keluhan</label>
+              <label><input type="checkbox" name="complaints" value="Mual/muntah berat"> Mual/muntah berat</label>
+              <label><input type="checkbox" name="complaints" value="Pusing"> Pusing</label>
+              <label><input type="checkbox" name="complaints" value="Bengkak"> Bengkak</label>
+              <label><input type="checkbox" name="complaints" value="Nyeri perut"> Nyeri perut</label>
+              <label><input type="checkbox" name="complaints" value="Perdarahan"> Perdarahan</label>
+              <label><input type="checkbox" name="complaints" value="Gerakan janin berkurang"> Gerakan janin berkurang</label>
+            </fieldset>
+            <label>Catatan Tambahan<textarea name="treatment" rows="2" placeholder="Keterangan bebas untuk bidan pemeriksa"></textarea></label>
             <button class="btn" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan ke Bidan</button>
           </form>
           <div class="card"><h3>Pengajuan & Riwayat Pemeriksaan</h3><div id="checkup-history"></div></div>
@@ -257,6 +318,8 @@
         <section id="charts" class="slide">
           <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Grafik Perkembangan</h2></div>
           <div class="card"><h3>Perkembangan Tensi & Berat Badan</h3><p class="chart-caption">Tensi menggunakan skala kiri, berat badan menggunakan skala kanan.</p><canvas id="chart-combined" height="280"></canvas></div>
+          <div class="card"><h3>Pertumbuhan Janin</h3><p class="chart-caption">TFU dalam cm dan DJJ dalam bpm.</p><canvas id="chart-fetal" height="280"></canvas></div>
+          <div class="card"><h3>LiLA &amp; Hemoglobin</h3><p class="chart-caption">LiLA normal ≥ 23,5 cm; Hb normal ≥ 11 g/dL.</p><canvas id="chart-clinical" height="280"></canvas></div>
         </section>
 
         <section id="risk" class="slide">
@@ -266,7 +329,6 @@
 
         <section id="bidan" class="slide">
           <div class="header mother-header bidan-header"><h2>Dashboard Utama Bidan</h2><p>Manajemen & Rekam Medis Ibu Hamil</p></div>
-          <div class="bidan-phone-card"><i class="fa-solid fa-phone-volume"></i><div><span>Nomor Darurat Bidan</span><strong>087785514574</strong></div><a href="tel:+6287785514574">Hubungi</a></div>
           <div class="stats-row">
             <div class="card stat-card"><i class="fa-solid fa-person-pregnant"></i><div><strong id="bidan-total">0</strong><span>Total Ibu Terdaftar</span></div></div>
             <div class="card stat-card risk-card"><i class="fa-solid fa-circle-exclamation"></i><div><strong id="bidan-risk">0</strong><span>Pasien Risiko Tinggi</span></div></div>
@@ -334,6 +396,8 @@
           <div class="header mother-header bidan-header"><button class="btn-back" data-slide="bidan">Kembali</button><h2>Grafik Perkembangan Pasien</h2><p>Pilih pasien untuk melihat grafik tensi dan berat badan</p></div>
           <div class="card"><label>Pilih atau Ketik Nama Ibu Hamil<input id="bidan-chart-patient" list="bidan-chart-options" autocomplete="off" placeholder="Ketik nama ibu hamil..."></label><datalist id="bidan-chart-options"></datalist></div>
           <div class="card"><h3>Perkembangan Tensi & Berat Badan</h3><p class="chart-caption">Tensi menggunakan skala kiri, berat badan menggunakan skala kanan.</p><canvas id="bidan-chart-combined" height="280"></canvas></div>
+          <div class="card"><h3>Pertumbuhan Janin</h3><p class="chart-caption">TFU dalam cm dan DJJ dalam bpm.</p><canvas id="bidan-chart-fetal" height="280"></canvas></div>
+          <div class="card"><h3>LiLA &amp; Hemoglobin</h3><p class="chart-caption">LiLA normal ≥ 23,5 cm; Hb normal ≥ 11 g/dL.</p><canvas id="bidan-chart-clinical" height="280"></canvas></div>
         </section>
 
         <section id="bidan-history" class="slide">
@@ -346,7 +410,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
   <script src="/vendor/supabase.js"></script>
-  <script src="/js/api.js?v=20261230-2"></script>
-  <script src="/js/app.js?v=20261230-2"></script>
+  <script src="/js/api.js?v=20261230-5"></script>
+  <script src="/js/app.js?v=20261230-5"></script>
 </body>
 </html>

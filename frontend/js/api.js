@@ -350,12 +350,33 @@ const Api = {
     }
 
     const reasons = [];
+    const acuteSymptoms = [
+      "Perdarahan",
+      "Pusing",
+      "Bengkak",
+      "Gerakan janin berkurang"
+    ];
+    let acute = false;
+    if (checkup.complaints) {
+      try {
+        const complaints = JSON.parse(checkup.complaints);
+        acute = Array.isArray(complaints) && complaints.some((item) => acuteSymptoms.includes(item));
+      } catch {
+        acute = /perdarahan|pusing|bengkak|gerakan janin berkurang/i.test(checkup.complaints);
+      }
+    }
+    if (acute) reasons.push("Tanda bahaya akut terdeteksi");
     if (checkup.blood_pressure) {
       const [systolic, diastolic] = checkup.blood_pressure
         .split("/").map((value) => Number(value));
       if (systolic >= 140 || diastolic >= 90) reasons.push("Tekanan darah tinggi");
     }
     if (checkup.hemoglobin !== null && checkup.hemoglobin < 11) reasons.push("Anemia");
+    if (checkup.muac_cm !== null && checkup.muac_cm < 23.5) reasons.push("LiLA < 23,5 cm (KEK)");
+    if (checkup.fetal_heart_rate_bpm !== null &&
+        (checkup.fetal_heart_rate_bpm < 120 || checkup.fetal_heart_rate_bpm > 160)) {
+      reasons.push("DJJ di luar zona aman");
+    }
     if (checkup.blood_sugar !== null && checkup.blood_sugar >= 140) reasons.push("Kadar gula tinggi");
     if (["Kurang", "Tidak Terasa"].includes(checkup.fetus_movement)) {
       reasons.push("Gerakan janin berkurang");
@@ -370,9 +391,23 @@ const Api = {
       reasons.push("Memiliki riwayat penyakit");
     }
 
-    const level = reasons.length >= 3 ? "Tinggi" :
-      reasons.length === 0 ? "Rendah" : "Sedang";
-    return { level, score: reasons.length, reasons };
+    let score = 0;
+    if (acute) score = 12;
+    else {
+      const maternalAge = patient.birth_date
+        ? new Date().getFullYear() - new Date(patient.birth_date).getFullYear()
+        : null;
+      if (maternalAge && (maternalAge < 20 || maternalAge >= 35)) score += 2;
+      if (patient.height_cm && patient.height_cm < 145) score += 2;
+      if (patient.birth_interval_months &&
+          (patient.birth_interval_months < 24 || patient.birth_interval_months > 120)) score += 2;
+      if (pregnancy?.gravida >= 4) score += 2;
+      if (checkup.hemoglobin !== null && checkup.hemoglobin < 11) score += 2;
+      if (checkup.muac_cm !== null && checkup.muac_cm < 23.5) score += 2;
+    }
+    const level = acute || score >= 12 ? "Sangat Tinggi" :
+      score >= 6 ? "Tinggi" : "Rendah";
+    return { level, score, reasons };
   },
 
   async getRisk(id) {

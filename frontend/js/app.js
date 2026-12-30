@@ -20,7 +20,10 @@ function showSlide(slideId) {
   document.querySelector(`.sidebar-menu [data-slide="${slideId}"]`)?.classList.add("active");
 
   if (slideId === "bidan") loadBidanDashboard();
-  if (slideId === "checkups") loadCheckups();
+  if (slideId === "checkups") {
+    loadCheckups();
+    updatePregnancyAgeForRequest();
+  }
   if (slideId === "charts") loadCharts();
   if (slideId === "risk") loadRisk();
   if (slideId === "profile") loadProfile();
@@ -236,12 +239,25 @@ async function saveCheckup(event) {
 
   const payload = Object.fromEntries(new FormData(event.target).entries());
   if (state.role === "ibu") {
-    payload.complaints = `[Pengajuan ${payload.request_type} - ${payload.request_date}] ${payload.complaints || ""}`;
+    const complaints = new FormData(event.target).getAll("complaints");
+    if (!complaints.length) return showToast("Pilih minimal satu keluhan atau 'Tidak ada keluhan'.", "error");
+    payload.complaints = JSON.stringify(complaints);
+    payload.request_datetime = payload.request_datetime;
     payload.treatment = `Menunggu tindak lanjut bidan.${payload.treatment ? ` Catatan ibu: ${payload.treatment}` : ""}`;
   } else {
     ["weight", "blood_sugar", "hemoglobin", "trimester"].forEach((key) => {
       payload[key] = payload[key] === "" ? null : Number(payload[key]);
     });
+  }
+
+  async function updatePregnancyAgeForRequest() {
+    if (!state.patientId) return;
+    const data = await Api.getPatient(state.patientId);
+    const hpht = data.pregnancy?.hpht;
+    const input = document.querySelector("#checkup-form [name='pregnancy_age_weeks']");
+    if (!hpht || !input) return;
+    const days = Math.max(0, Math.floor((Date.now() - new Date(`${hpht}T00:00:00`).getTime()) / 86400000));
+    input.value = Math.min(42, Math.floor(days / 7));
   }
 
   try {
@@ -265,7 +281,7 @@ async function loadCheckups() {
       <div class="history-item">
         <strong>${formatDate(item.created_at)}</strong>
         <div>Berat: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</div>
-        <div>Keluhan: ${item.complaints || "-"}</div>
+        <div>Keluhan: ${formatComplaintText(item.complaints)}</div>
         <div>Penanganan: ${item.treatment || "-"}</div>
       </div>`).join("")
     : "<p>Belum ada pemeriksaan.</p>";
@@ -305,6 +321,30 @@ async function loadMotherReport() {
         <strong>${latest?.blood_pressure || "-"}</strong>
         <small>Nilai terakhir tercatat</small>
       </article>
+      <article class="card report-card">
+        <i class="fa-solid fa-ruler"></i>
+        <span>LiLA</span>
+        <strong>${latest?.muac_cm ? `${latest.muac_cm} cm` : "-"}</strong>
+        <small>${latest?.muac_cm && latest.muac_cm < 23.5 ? "KEK" : "Normal / belum dinilai"}</small>
+      </article>
+      <article class="card report-card">
+        <i class="fa-solid fa-person-pregnant"></i>
+        <span>TFU</span>
+        <strong>${latest?.fundus_height_cm ? `${latest.fundus_height_cm} cm` : "-"}</strong>
+        <small>Tinggi fundus uteri</small>
+      </article>
+      <article class="card report-card">
+        <i class="fa-solid fa-heart"></i>
+        <span>DJJ</span>
+        <strong>${latest?.fetal_heart_rate_bpm ? `${latest.fetal_heart_rate_bpm} bpm` : "-"}</strong>
+        <small>Zona aman 120-160 bpm</small>
+      </article>
+      <article class="card report-card">
+        <i class="fa-solid fa-droplet"></i>
+        <span>Hemoglobin</span>
+        <strong>${latest?.hemoglobin ? `${latest.hemoglobin} g/dL` : "-"}</strong>
+        <small>${latest?.hemoglobin && latest.hemoglobin < 11 ? "Anemia" : "Normal / belum dinilai"}</small>
+      </article>
       <article class="card report-summary">
         <h3>Ringkasan Terbaru</h3>
         <p><strong>Keluhan:</strong> ${latest?.complaints || "Belum ada keluhan tercatat"}</p>
@@ -325,9 +365,9 @@ async function loadMotherHistory() {
         <article class="timeline-item">
           <div class="timeline-dot"></div>
           <time>${formatDate(item.created_at)}</time>
-          <h4>${item.complaints?.startsWith("[Pengajuan") ? "Pengajuan Pemeriksaan" : item.complaints?.startsWith("[Pemantauan") ? "Pemantauan Ibu" : "Pemeriksaan"}</h4>
+          <h4>${item.request_type ? "Pengajuan Pemeriksaan" : "Pemeriksaan"}</h4>
           <p>Berat: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</p>
-          <p>${item.complaints || "-"}</p>
+          <p>${formatComplaintText(item.complaints)}</p>
           <small>${item.treatment || "Menunggu tindak lanjut bidan"}</small>
         </article>`).join("")
       : '<div class="empty-state"><i class="fa-solid fa-clock-rotate-left"></i><p>Belum ada riwayat pemantauan atau pemeriksaan.</p></div>';
@@ -359,10 +399,10 @@ async function loadMotherHistory() {
         const records = await Promise.all(patients.map(async (patient) => {
           const data = await Api.getPatient(patient.id);
           return data.checkups
-            .filter((item) => item.request_type || item.request_date || item.complaints?.startsWith("[Pengajuan"))
+            .filter((item) => item.request_type || item.request_datetime)
             .map((item) => ({
               title: `Pengajuan dari ${patient.mother_name}`,
-              message: item.complaints,
+              message: formatComplaintText(item.complaints),
               time: item.created_at
             }));
         }));
@@ -394,6 +434,16 @@ function formatDate(value) {
   return date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 }
 
+function formatComplaintText(value) {
+  if (!value) return "-";
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.join(", ") : value;
+  } catch {
+    return value;
+  }
+}
+
 function showToast(message, type = "info") {
   let toast = document.getElementById("app-toast");
   if (!toast) {
@@ -409,17 +459,21 @@ function showToast(message, type = "info") {
 }
 
 let combinedChart;
+let fetalChart;
+let clinicalChart;
 
 async function loadCharts() {
   if (!state.patientId) return;
   const data = await Api.getPatient(state.patientId);
   const checkups = [...data.checkups].reverse();
-  const labels = checkups.map((item, index) => `Pemeriksaan ${index + 1}`);
+  const labels = checkups.map((item, index) => formatDate(item.created_at) || `Pemeriksaan ${index + 1}`);
   const systolic = checkups.map((item) => Number(item.blood_pressure?.split("/")[0]) || null);
   const diastolic = checkups.map((item) => Number(item.blood_pressure?.split("/")[1]) || null);
   const weights = checkups.map((item) => item.weight);
 
   combinedChart?.destroy();
+  fetalChart?.destroy();
+  clinicalChart?.destroy();
   combinedChart = new Chart(document.getElementById("chart-combined"), {
     type: "line",
     data: { labels, datasets: [
@@ -439,16 +493,50 @@ async function loadCharts() {
       }
     }
   });
+  fetalChart = new Chart(document.getElementById("chart-fetal"), {
+    type: "line",
+    data: { labels, datasets: [
+      { label: "TFU (cm)", data: checkups.map((item) => item.fundus_height_cm), borderColor: "#315d82", yAxisID: "y", tension: .25 },
+      { label: "DJJ (bpm)", data: checkups.map((item) => item.fetal_heart_rate_bpm), borderColor: "#d95c63", yAxisID: "yFetal", tension: .25 }
+    ] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom" } },
+      scales: {
+        y: { position: "left", title: { display: true, text: "TFU (cm)" } },
+        yFetal: { position: "right", min: 60, max: 220, title: { display: true, text: "DJJ (bpm)" }, grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+  clinicalChart = new Chart(document.getElementById("chart-clinical"), {
+    type: "line",
+    data: { labels, datasets: [
+      { label: "LiLA (cm)", data: checkups.map((item) => item.muac_cm), borderColor: "#2f9d78", yAxisID: "y", tension: .25 },
+      { label: "Hemoglobin (g/dL)", data: checkups.map((item) => item.hemoglobin), borderColor: "#b47e27", yAxisID: "yClinical", tension: .25 }
+    ] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom" } },
+      scales: {
+        y: { position: "left", min: 10, title: { display: true, text: "LiLA (cm)" } },
+        yClinical: { position: "right", min: 5, title: { display: true, text: "Hb (g/dL)" }, grid: { drawOnChartArea: false } }
+      }
+    }
+  });
 }
 
 async function loadRisk() {
   if (!state.patientId) return;
   const risk = await Api.getRisk(state.patientId);
-  const riskClass = risk.level === "Tinggi" ? "risk-high" : risk.level === "Sedang" ? "risk-medium" : "risk-low";
+  const riskClass = risk.level === "Sangat Tinggi" ? "risk-critical" :
+    risk.level === "Tinggi" ? "risk-high" : "risk-low";
   document.getElementById("risk-output").innerHTML = `
     <h3>Status Risiko: <span class="${riskClass}">${risk.level}</span></h3>
     <p>Skor: ${risk.score}</p>
-    ${risk.reasons.length ? `<ul>${risk.reasons.map((reason) => `<li>${reason}</li>`).join("")}</ul>` : "<p>Tidak ada faktor risiko yang terdeteksi.</p>"}`;
+    ${risk.reasons.length ? `<ul>${risk.reasons.map((reason) => `<li>${reason}</li>`).join("")}</ul>` : "<p>Tidak ada faktor risiko yang terdeteksi.</p>"}
+    ${risk.level === "Sangat Tinggi" ? '<div class="risk-emergency"><strong>Peringatan Darurat</strong><p>Segera hubungi bidan atau fasilitas kesehatan terdekat.</p><a href="tel:+6287785514574">Hubungi Bidan Cecil</a></div>' : ""}`;
 }
 
 async function loadBidanDashboard() {
@@ -531,6 +619,14 @@ async function prepareBidanPatientViews(selectId, targetId) {
             <label>Berat Badan (kg)<input name="weight" type="number" step="0.1"></label>
             <label>Tensi<input name="blood_pressure" placeholder="120/80"></label>
           </div>
+          <div class="row">
+            <label>LiLA (cm)<input name="muac_cm" type="number" step="0.1"></label>
+            <label>TFU (cm)<input name="fundus_height_cm" type="number" step="0.1"></label>
+          </div>
+          <div class="row">
+            <label>DJJ (bpm)<input name="fetal_heart_rate_bpm" type="number" min="60" max="220"></label>
+            <label>Hemoglobin (g/dL)<input name="hemoglobin" type="number" step="0.1"></label>
+          </div>
           <label>Keluhan<textarea name="complaints" rows="2"></textarea></label>
           <label>Penanganan<textarea name="treatment" rows="2"></textarea></label>
           <button class="btn btn-petugas" type="submit">Simpan Pemeriksaan</button>
@@ -539,6 +635,9 @@ async function prepareBidanPatientViews(selectId, targetId) {
         event.preventDefault();
         const payload = Object.fromEntries(new FormData(event.target).entries());
         payload.weight = payload.weight === "" ? null : Number(payload.weight);
+        ["muac_cm", "fundus_height_cm", "fetal_heart_rate_bpm", "hemoglobin"].forEach((key) => {
+          payload[key] = payload[key] === "" ? null : Number(payload[key]);
+        });
         await Api.createCheckup(state.patientId, payload);
         showToast("Pemeriksaan berhasil disimpan.", "success");
         event.target.reset();
@@ -556,12 +655,14 @@ function renderCheckupHistory(checkups) {
     <div class="history-item">
       <strong>${formatDate(item.created_at)}</strong>
       <div>BB: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</div>
-      <div>${item.complaints || "-"}</div>
+      <div>${formatComplaintText(item.complaints)}</div>
       <small>${item.treatment || "Menunggu tindak lanjut"}</small>
     </div>`).join("") : '<div class="empty-state"><p>Belum ada riwayat pemeriksaan.</p></div>';
 }
 
 let bidanCombinedChart;
+let bidanFetalChart;
+let bidanClinicalChart;
 
 async function prepareBidanCharts() {
   populateBidanSelect("bidan-chart-patient");
@@ -573,6 +674,8 @@ async function prepareBidanCharts() {
     const checkups = [...data.checkups].reverse();
     const labels = checkups.map((_, index) => `Pemeriksaan ${index + 1}`);
     bidanCombinedChart?.destroy();
+    bidanFetalChart?.destroy();
+    bidanClinicalChart?.destroy();
     bidanCombinedChart = new Chart(document.getElementById("bidan-chart-combined"), {
       type: "line",
       data: { labels, datasets: [
@@ -591,6 +694,28 @@ async function prepareBidanCharts() {
           x: { grid: { color: "#edf2f5" } }
         }
       }
+    });
+    bidanFetalChart = new Chart(document.getElementById("bidan-chart-fetal"), {
+      type: "line",
+      data: { labels, datasets: [
+        { label: "TFU (cm)", data: checkups.map((i) => i.fundus_height_cm), borderColor: "#315d82", yAxisID: "y", tension: .25 },
+        { label: "DJJ (bpm)", data: checkups.map((i) => i.fetal_heart_rate_bpm), borderColor: "#d95c63", yAxisID: "yFetal", tension: .25 }
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: {
+        y: { position: "left", title: { display: true, text: "TFU (cm)" } },
+        yFetal: { position: "right", min: 60, max: 220, title: { display: true, text: "DJJ (bpm)" }, grid: { drawOnChartArea: false } }
+      } }
+    });
+    bidanClinicalChart = new Chart(document.getElementById("bidan-chart-clinical"), {
+      type: "line",
+      data: { labels, datasets: [
+        { label: "LiLA (cm)", data: checkups.map((i) => i.muac_cm), borderColor: "#2f9d78", yAxisID: "y", tension: .25 },
+        { label: "Hemoglobin (g/dL)", data: checkups.map((i) => i.hemoglobin), borderColor: "#b47e27", yAxisID: "yClinical", tension: .25 }
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: {
+        y: { position: "left", min: 10, title: { display: true, text: "LiLA (cm)" } },
+        yClinical: { position: "right", min: 5, title: { display: true, text: "Hb (g/dL)" }, grid: { drawOnChartArea: false } }
+      } }
     });
   };
 }
@@ -626,7 +751,7 @@ async function showPatientDetail(id) {
       <div class="history-item">
         <strong>${item.created_at}</strong>
         <div>BB: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</div>
-        <div>Keluhan: ${item.complaints || "-"} | Penanganan: ${item.treatment || "-"}</div>
+        <div>Keluhan: ${formatComplaintText(item.complaints)} | Penanganan: ${item.treatment || "-"}</div>
       </div>`).join("") : "<p>Belum ada pemeriksaan.</p>"}
     <form id="bidan-checkup-form" class="card">
       <h3>Tambah Pemeriksaan (Bidan)</h3>
@@ -642,6 +767,46 @@ async function showPatientDetail(id) {
         <label>Trimester<select name="trimester"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
         <label>Aktivitas Fisik<select name="active_activity"><option>Ya</option><option>Tidak</option></select></label>
       </div>
+      <div class="row">
+        <label>LiLA (cm)<input name="muac_cm" type="number" step="0.1"></label>
+        <label>TFU (cm)<input name="fundus_height_cm" type="number" step="0.1"></label>
+      </div>
+      <div class="row">
+        <label>DJJ (bpm)<input name="fetal_heart_rate_bpm" type="number" min="60" max="220"></label>
+        <label>Suhu (°C)<input name="temperature_c" type="number" step="0.1"></label>
+      </div>
+      <div class="row">
+        <label>Nadi (bpm)<input name="pulse_bpm" type="number"></label>
+        <label>Protein Urine<select name="urine_protein"><option>Negatif</option><option>Positif</option></select></label>
+      </div>
+      <div class="row">
+        <label>Glukosa Urine<select name="urine_glucose"><option>Negatif</option><option>Positif</option></select></label>
+        <label>Golongan Rhesus<select name="blood_rhesus"><option>Positif (+)</option><option>Negatif (-)</option></select></label>
+      </div>
+      <div class="row">
+        <label>HIV<input name="hiv_screening" placeholder="Negatif / Positif / Belum"></label>
+        <label>Sifilis (RPR/TP)<input name="syphilis_screening" placeholder="Negatif / Positif / Belum"></label>
+      </div>
+      <div class="row">
+        <label>HBsAg<input name="hepatitis_b_screening" placeholder="Negatif / Positif / Belum"></label>
+        <label>USG<input name="usg_note" placeholder="Keterangan USG"></label>
+      </div>
+      <div class="row">
+        <label>Malaria<input name="malaria_screening" placeholder="Negatif / Positif / Belum"></label>
+        <label>Skrining TBC<input name="tb_screening" placeholder="Negatif / Gejala / Belum"></label>
+      </div>
+      <div class="row">
+        <label>Status Imunisasi Td<input name="immunization_status" placeholder="T1-T5 / Belum"></label>
+        <label>PMT / Suplementasi<input name="pmt_status" placeholder="Tidak / Diberikan"></label>
+      </div>
+      <div class="row">
+        <label>Tablet Zat Besi/Folat<input name="iron_folate_tablets" type="number" min="0"></label>
+        <label>Kalsium<input name="calcium_supplement" placeholder="Tidak / Diberikan"></label>
+      </div>
+      <div class="row">
+        <label>P4K<select name="p4k_status"><option>Belum</option><option>Selesai</option></select></label>
+        <label>Skrining Mental<select name="mental_health_screening"><option>Belum</option><option>Normal</option><option>Perlu tindak lanjut</option></select></label>
+      </div>
       <label>Keluhan<textarea name="complaints" rows="2"></textarea></label>
       <label>Penanganan<textarea name="treatment" rows="2"></textarea></label>
       <button class="btn btn-petugas" type="submit">Simpan Pemeriksaan</button>
@@ -654,6 +819,9 @@ async function saveBidanCheckup(event) {
   if (state.role !== "bidan" || !state.patientId) return;
   const payload = Object.fromEntries(new FormData(event.target).entries());
   ["weight", "blood_sugar", "hemoglobin", "trimester"].forEach((key) => {
+    payload[key] = payload[key] === "" ? null : Number(payload[key]);
+  });
+  ["muac_cm", "fundus_height_cm", "fetal_heart_rate_bpm", "temperature_c", "pulse_bpm", "iron_folate_tablets"].forEach((key) => {
     payload[key] = payload[key] === "" ? null : Number(payload[key]);
   });
   try {
@@ -733,6 +901,28 @@ document.getElementById("notification-toggle").addEventListener("click", () => {
 document.getElementById("notification-close").addEventListener("click", () => {
   document.getElementById("notification-panel").classList.remove("open");
 });
+
+const aboutModal = document.getElementById("about-modal");
+function openAboutModal() {
+  aboutModal.classList.add("open");
+  document.body.classList.add("modal-open");
+  document.getElementById("about-close").focus();
+}
+document.getElementById("about-sidebar-button").addEventListener("click", openAboutModal);
+document.getElementById("about-sidebar-button-bidan").addEventListener("click", openAboutModal);
+document.getElementById("about-close").addEventListener("click", closeAboutModal);
+aboutModal.addEventListener("click", (event) => {
+  if (event.target === aboutModal) closeAboutModal();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && aboutModal.classList.contains("open")) closeAboutModal();
+});
+
+function closeAboutModal() {
+  aboutModal.classList.remove("open");
+  document.body.classList.remove("modal-open");
+  document.querySelector(".sidebar-menu button:not([style*='display: none'])")?.focus();
+}
 
 document.getElementById("print-report").addEventListener("click", () => {
   const total = document.getElementById("bidan-total").textContent;
