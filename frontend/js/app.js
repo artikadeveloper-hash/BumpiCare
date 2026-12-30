@@ -233,12 +233,13 @@ async function saveCheckup(event) {
   if (!state.patientId) return alert("Data ibu hamil belum terhubung");
 
   const payload = Object.fromEntries(new FormData(event.target).entries());
-  ["weight", "blood_sugar", "hemoglobin", "trimester"].forEach((key) => {
-    payload[key] = payload[key] === "" ? null : Number(payload[key]);
-  });
   if (state.role === "ibu") {
     payload.complaints = `[Pengajuan ${payload.request_type} - ${payload.request_date}] ${payload.complaints || ""}`;
     payload.treatment = `Menunggu tindak lanjut bidan.${payload.treatment ? ` Catatan ibu: ${payload.treatment}` : ""}`;
+  } else {
+    ["weight", "blood_sugar", "hemoglobin", "trimester"].forEach((key) => {
+      payload[key] = payload[key] === "" ? null : Number(payload[key]);
+    });
   }
 
   try {
@@ -247,7 +248,9 @@ async function saveCheckup(event) {
     await loadCheckups();
     showToast("Pengajuan berhasil dikirim ke bidan.", "success");
   } catch (error) {
-    showToast(error.message, "error");
+    showToast(error.message.includes("permission denied")
+      ? "Akses data kehamilan ditolak. Jalankan migrasi Supabase terbaru dan refresh halaman."
+      : error.message, "error");
   }
 }
 
