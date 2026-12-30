@@ -57,6 +57,7 @@ function enterApp(role, name, patientId) {
 
 function logout() {
   Object.assign(state, { role: null, patientId: null, patientName: null });
+  clearInterval(notificationTimer);
   document.getElementById("app-wrapper").classList.add("no-sidebar");
   showSlide("role");
 }
@@ -91,6 +92,7 @@ async function loginMother() {
       password: document.getElementById("mother-password").value
     });
     enterApp(result.role, result.name, result.id);
+    loadNotifications();
   } catch (error) {
     errorBox.textContent = error.message || "Email atau password tidak valid";
     errorBox.classList.add("visible");
@@ -165,6 +167,7 @@ async function loginBidan() {
       password: document.getElementById("bidan-password").value
     });
     enterApp(result.role, result.name, null);
+    loadNotifications();
   } catch (error) {
     errorBox.textContent = error.message || "Email atau password bidan tidak valid";
     errorBox.classList.add("visible");
@@ -330,6 +333,57 @@ async function loadMotherHistory() {
       : '<div class="empty-state"><i class="fa-solid fa-clock-rotate-left"></i><p>Belum ada riwayat pemantauan atau pemeriksaan.</p></div>';
   } catch (error) {
     container.innerHTML = `<p class="report-error">${error.message}</p>`;
+  }
+
+  let notificationTimer;
+
+  async function loadNotifications() {
+    const panelList = document.getElementById("notification-list");
+    const badge = document.getElementById("notification-count");
+    if (!state.role) return;
+
+    try {
+      let notifications = [];
+      if (state.role === "ibu") {
+        const data = await Api.getPatient(state.patientId);
+        notifications = data.checkups
+          .filter((item) => item.treatment && !/^Menunggu tindak lanjut bidan/i.test(item.treatment))
+          .slice(0, 8)
+          .map((item) => ({
+            title: "Tindak lanjut dari Bidan",
+            message: item.treatment,
+            time: item.created_at
+          }));
+      } else {
+        const patients = await Api.getPatients();
+        const records = await Promise.all(patients.map(async (patient) => {
+          const data = await Api.getPatient(patient.id);
+          return data.checkups
+            .filter((item) => item.request_type || item.request_date || item.complaints?.startsWith("[Pengajuan"))
+            .map((item) => ({
+              title: `Pengajuan dari ${patient.mother_name}`,
+              message: item.complaints,
+              time: item.created_at
+            }));
+        }));
+        notifications = records.flat().sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 8);
+      }
+
+      badge.textContent = notifications.length;
+      badge.classList.toggle("has-notifications", notifications.length > 0);
+      panelList.innerHTML = notifications.length
+        ? notifications.map((item) => `
+          <article class="notification-item">
+            <i class="fa-solid ${state.role === "ibu" ? "fa-user-nurse" : "fa-person-pregnant"}"></i>
+            <div><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.message)}</p><time>${formatDate(item.time)}</time></div>
+          </article>`).join("")
+        : '<p class="notification-empty">Belum ada notifikasi baru.</p>';
+    } catch (error) {
+      panelList.innerHTML = `<p class="notification-empty">Notifikasi belum dapat dimuat: ${escapeHtml(error.message)}</p>`;
+    }
+
+    clearInterval(notificationTimer);
+    notificationTimer = setInterval(loadNotifications, 30000);
   }
 }
 
@@ -669,6 +723,15 @@ document.getElementById("patient-search").addEventListener("input", renderPatien
 document.getElementById("toggle-register").addEventListener("click", () => {
   const form = document.getElementById("register-form");
   form.style.display = form.style.display === "none" ? "block" : "none";
+});
+
+document.getElementById("notification-toggle").addEventListener("click", () => {
+  const panel = document.getElementById("notification-panel");
+  panel.classList.toggle("open");
+  if (panel.classList.contains("open")) loadNotifications();
+});
+document.getElementById("notification-close").addEventListener("click", () => {
+  document.getElementById("notification-panel").classList.remove("open");
 });
 
 document.getElementById("print-report").addEventListener("click", () => {
