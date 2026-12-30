@@ -147,6 +147,9 @@ const Api = {
       }
     });
     if (error) {
+      if (/user already registered/i.test(error.message)) {
+        throw new Error("Email atau nomor WhatsApp sudah terdaftar. Silakan login atau gunakan akun lain.");
+      }
       if (/database error saving new user/i.test(error.message)) {
         throw new Error(
           "Pendaftaran akun belum aktif di Supabase. Jalankan migrasi pembaruan auth, atau hubungi administrator."

@@ -25,6 +25,9 @@ function showSlide(slideId) {
   if (slideId === "risk") loadRisk();
   if (slideId === "profile") loadProfile();
   if (slideId === "anc") loadPregnancy();
+  if (slideId === "mother-report") loadMotherReport();
+  if (slideId === "mother-monitoring") prepareMotherMonitoring();
+  if (slideId === "mother-history") loadMotherHistory();
 }
 
 function enterApp(role, name, patientId) {
@@ -41,7 +44,7 @@ function enterApp(role, name, patientId) {
   document.querySelectorAll(".menu-item-bidan").forEach((item) => {
     item.style.display = role === "bidan" ? "" : "none";
   });
-  document.getElementById("checkup-form").style.display = role === "bidan" ? "" : "none";
+  document.getElementById("checkup-form").style.display = role === "ibu" ? "" : "none";
 
   showSlide(role === "bidan" ? "bidan" : "dashboard");
   if (role === "ibu") {
@@ -73,6 +76,9 @@ function calculatePregnancy(hphtValue) {
 
 async function loginMother() {
   const button = document.getElementById("mother-login-button");
+  const errorBox = document.getElementById("mother-login-error");
+  errorBox.textContent = "";
+  errorBox.classList.remove("visible");
   button.dataset.originalText ||= button.textContent;
   setLoginLoading(button, true);
   try {
@@ -83,7 +89,8 @@ async function loginMother() {
     });
     enterApp(result.role, result.name, result.id);
   } catch (error) {
-    alert(error.message);
+    errorBox.textContent = error.message || "Email atau password tidak valid";
+    errorBox.classList.add("visible");
   } finally {
     setLoginLoading(button, false);
   }
@@ -143,6 +150,9 @@ async function requestWhatsAppOtp() {
 
 async function loginBidan() {
   const button = document.getElementById("bidan-login-button");
+  const errorBox = document.getElementById("bidan-login-error");
+  errorBox.textContent = "";
+  errorBox.classList.remove("visible");
   button.dataset.originalText ||= button.textContent;
   setLoginLoading(button, true);
   try {
@@ -153,7 +163,8 @@ async function loginBidan() {
     });
     enterApp(result.role, result.name, null);
   } catch (error) {
-    alert(error.message);
+    errorBox.textContent = error.message || "Email atau password bidan tidak valid";
+    errorBox.classList.add("visible");
   } finally {
     setLoginLoading(button, false);
   }
@@ -214,20 +225,43 @@ async function loadPregnancy() {
 
 async function saveCheckup(event) {
   event.preventDefault();
-  if (state.role !== "bidan") return alert("Pemeriksaan hanya dapat diinput oleh bidan");
-  if (!state.patientId) return alert("Masuk sebagai ibu hamil terlebih dahulu");
+  if (!["bidan", "ibu"].includes(state.role)) return alert("Silakan masuk terlebih dahulu");
+  if (!state.patientId) return alert("Data ibu hamil belum terhubung");
 
   const payload = Object.fromEntries(new FormData(event.target).entries());
   ["weight", "blood_sugar", "hemoglobin", "trimester"].forEach((key) => {
     payload[key] = payload[key] === "" ? null : Number(payload[key]);
   });
+  if (state.role === "ibu") {
+    payload.complaints = `[Pengajuan ${payload.request_type} - ${payload.request_date}] ${payload.complaints || ""}`;
+    payload.treatment = `Menunggu tindak lanjut bidan.${payload.treatment ? ` Catatan ibu: ${payload.treatment}` : ""}`;
+  }
 
   try {
     await Api.createCheckup(state.patientId, payload);
     event.target.reset();
     await loadCheckups();
+    showToast("Pengajuan berhasil dikirim ke bidan.", "success");
   } catch (error) {
-    alert(error.message);
+    showToast(error.message, "error");
+  }
+}
+
+async function saveMotherMonitoring(event) {
+  event.preventEvent?.();
+  event.preventDefault();
+  if (state.role !== "ibu" || !state.patientId) return;
+  const payload = Object.fromEntries(new FormData(event.target).entries());
+  payload.weight = payload.weight === "" ? null : Number(payload.weight);
+  payload.complaints = `[Pemantauan ${payload.monitoring_date}] ${payload.complaints}`;
+  payload.treatment = "Menunggu tindak lanjut bidan";
+  try {
+    await Api.createCheckup(state.patientId, payload);
+    event.target.reset();
+    await loadMotherHistory();
+    showToast("Pemantauan berhasil dikirim ke bidan.", "success");
+  } catch (error) {
+    showToast(error.message, "error");
   }
 }
 
@@ -238,12 +272,104 @@ async function loadCheckups() {
   container.innerHTML = data.checkups.length
     ? data.checkups.map((item) => `
       <div class="history-item">
-        <strong>${item.created_at}</strong>
+        <strong>${formatDate(item.created_at)}</strong>
         <div>Berat: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</div>
         <div>Keluhan: ${item.complaints || "-"}</div>
         <div>Penanganan: ${item.treatment || "-"}</div>
       </div>`).join("")
     : "<p>Belum ada pemeriksaan.</p>";
+}
+
+async function loadMotherReport() {
+  if (!state.patientId) return;
+  const container = document.getElementById("mother-report-content");
+  container.innerHTML = '<div class="card report-loading">Memuat laporan kehamilan...</div>';
+  try {
+    const data = await Api.getPatient(state.patientId);
+    const latest = data.checkups[0];
+    const pregnancy = data.pregnancy;
+    const risk = await Api.getRisk(state.patientId);
+    container.innerHTML = `
+      <article class="card report-card">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>Usia Kehamilan</span>
+        <strong>${pregnancy?.pregnancy_age || "Belum diisi"}</strong>
+        <small>HPHT: ${pregnancy?.hpht ? formatDate(pregnancy.hpht) : "-"}</small>
+      </article>
+      <article class="card report-card">
+        <i class="fa-solid fa-heart-pulse"></i>
+        <span>Status Risiko</span>
+        <strong class="risk-${risk.level === "Tinggi" ? "high" : risk.level === "Sedang" ? "medium" : "low"}">${risk.level}</strong>
+        <small>Skor: ${risk.score}</small>
+      </article>
+      <article class="card report-card">
+        <i class="fa-solid fa-weight-scale"></i>
+        <span>Berat Terakhir</span>
+        <strong>${latest?.weight ? `${latest.weight} kg` : "-"}</strong>
+        <small>${latest ? formatDate(latest.created_at) : "Belum ada pemeriksaan"}</small>
+      </article>
+      <article class="card report-card">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Tensi Terakhir</span>
+        <strong>${latest?.blood_pressure || "-"}</strong>
+        <small>Nilai terakhir tercatat</small>
+      </article>
+      <article class="card report-summary">
+        <h3>Ringkasan Terbaru</h3>
+        <p><strong>Keluhan:</strong> ${latest?.complaints || "Belum ada keluhan tercatat"}</p>
+        <p><strong>Tindak lanjut:</strong> ${latest?.treatment || "Belum ada tindak lanjut"}</p>
+      </article>`;
+  } catch (error) {
+    container.innerHTML = `<div class="card report-error">${error.message}</div>`;
+  }
+}
+
+function prepareMotherMonitoring() {
+  const input = document.querySelector("#mother-monitoring-form [name='monitoring_date']");
+  input.value = new Date().toISOString().slice(0, 10);
+  input.max = input.value;
+}
+
+async function loadMotherHistory() {
+  if (!state.patientId) return;
+  const container = document.getElementById("mother-history-content");
+  try {
+    const data = await Api.getPatient(state.patientId);
+    container.innerHTML = data.checkups.length
+      ? data.checkups.map((item) => `
+        <article class="timeline-item">
+          <div class="timeline-dot"></div>
+          <time>${formatDate(item.created_at)}</time>
+          <h4>${item.complaints?.startsWith("[Pengajuan") ? "Pengajuan Pemeriksaan" : item.complaints?.startsWith("[Pemantauan") ? "Pemantauan Ibu" : "Pemeriksaan"}</h4>
+          <p>Berat: ${item.weight || "-"} kg | Tensi: ${item.blood_pressure || "-"}</p>
+          <p>${item.complaints || "-"}</p>
+          <small>${item.treatment || "Menunggu tindak lanjut bidan"}</small>
+        </article>`).join("")
+      : '<div class="empty-state"><i class="fa-solid fa-clock-rotate-left"></i><p>Belum ada riwayat pemantauan atau pemeriksaan.</p></div>';
+  } catch (error) {
+    container.innerHTML = `<p class="report-error">${error.message}</p>`;
+  }
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function showToast(message, type = "info") {
+  let toast = document.getElementById("app-toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "app-toast";
+    toast.className = "app-toast";
+    document.body.appendChild(toast);
+  }
+  toast.className = `app-toast visible ${type}`;
+  toast.innerHTML = `<i class="fa-solid ${type === "success" ? "fa-circle-check" : "fa-circle-exclamation"}"></i><span>${message}</span>`;
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("visible"), 4200);
 }
 
 let tensiChart;
@@ -397,6 +523,9 @@ document.querySelectorAll("[data-login-slide]").forEach((element) => {
   element.addEventListener("click", () => showSlide(element.dataset.loginSlide));
 });
 document.getElementById("mother-login-button").addEventListener("click", loginMother);
+document.getElementById("mother-password").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") loginMother();
+});
 document.getElementById("mother-register-form").addEventListener("submit", registerMother);
 document.getElementById("whatsapp-otp-button").addEventListener("click", requestWhatsAppOtp);
 document.getElementById("mother-register-toggle").addEventListener("click", () => {
@@ -404,10 +533,14 @@ document.getElementById("mother-register-toggle").addEventListener("click", () =
   form.style.display = form.style.display === "none" ? "block" : "none";
 });
 document.getElementById("bidan-login-button").addEventListener("click", loginBidan);
+document.getElementById("bidan-password").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") loginBidan();
+});
 document.getElementById("logout-button").addEventListener("click", logout);
 document.getElementById("profile-form").addEventListener("submit", saveProfile);
 document.getElementById("anc-form").addEventListener("submit", savePregnancy);
 document.getElementById("checkup-form").addEventListener("submit", saveCheckup);
+document.getElementById("mother-monitoring-form").addEventListener("submit", saveMotherMonitoring);
 document.getElementById("register-form").addEventListener("submit", registerPatient);
 document.getElementById("patient-search").addEventListener("input", renderPatientList);
 document.getElementById("toggle-register").addEventListener("click", () => {

@@ -24,8 +24,11 @@
       </div>
       <nav class="sidebar-menu">
         <button id="menu-dash" class="menu-item-ibu" data-slide="dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></button>
-        <button class="menu-item-ibu" data-slide="checkups"><i class="fa-solid fa-stethoscope"></i><span>Riwayat Bulanan</span></button>
+        <button class="menu-item-ibu" data-slide="mother-report"><i class="fa-solid fa-file-waveform"></i><span>Laporan Ibu Hamil</span></button>
+        <button class="menu-item-ibu" data-slide="mother-monitoring"><i class="fa-solid fa-heart-pulse"></i><span>Pemantauan Ibu</span></button>
         <button class="menu-item-ibu" data-slide="charts"><i class="fa-solid fa-chart-line"></i><span>Grafik Perkembangan</span></button>
+        <button class="menu-item-ibu" data-slide="mother-history"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Ibu Hamil</span></button>
+        <button class="menu-item-ibu" data-slide="checkups"><i class="fa-solid fa-stethoscope"></i><span>Ajukan Pemeriksaan</span></button>
         <button class="menu-item-ibu" data-slide="risk"><i class="fa-solid fa-triangle-exclamation"></i><span>Deteksi Risiko</span></button>
         <button class="menu-item-bidan" data-slide="bidan"><i class="fa-solid fa-user-nurse"></i><span>Daftar Pasien Bidan</span></button>
       </nav>
@@ -102,10 +105,13 @@
                 <span><i class="fa-solid fa-heart-pulse"></i> Pemantauan rutin</span>
                 <span><i class="fa-solid fa-chart-line"></i> Grafik perkembangan</span>
               </div>
+              <div class="auth-orb auth-orb-one"></div>
+              <div class="auth-orb auth-orb-two"></div>
             </div>
             <div class="auth-panel">
               <div class="auth-brand"><i class="fa-solid fa-baby"></i><strong>BumpiCare</strong></div>
               <h2>Jurnal Ibu Hamil</h2>
+              <div id="mother-login-error" class="inline-alert" role="alert" aria-live="polite"></div>
               <div class="card mother-login-card">
                 <label>Email<input id="mother-email" type="email" autocomplete="email" placeholder="nama@email.com"></label>
                 <label>Password<input id="mother-password" type="password" autocomplete="current-password" placeholder="Password akun"></label>
@@ -143,6 +149,7 @@
             <div class="auth-panel">
               <div class="auth-brand"><i class="fa-solid fa-user-nurse"></i><strong>Portal Bidan</strong></div>
               <h2>Masuk ke Dashboard</h2>
+              <div id="bidan-login-error" class="inline-alert" role="alert" aria-live="polite"></div>
               <div class="card">
                 <label>Email Bidan<input id="bidan-email" type="email" autocomplete="username" value="bidan@gmail.com"></label>
                 <label>Password<input id="bidan-password" type="password" autocomplete="current-password" value="123456"></label>
@@ -158,11 +165,46 @@
           <div class="card">
             <h3>Menu Jurnal Kehamilan Ibu</h3>
             <div class="menu-grid">
-              <button class="menu-item" data-slide="checkups"><i class="fa-solid fa-stethoscope"></i><span>Riwayat Bulanan</span></button>
+              <button class="menu-item" data-slide="mother-report"><i class="fa-solid fa-file-waveform"></i><span>Laporan Kehamilan</span></button>
+              <button class="menu-item" data-slide="mother-monitoring"><i class="fa-solid fa-heart-pulse"></i><span>Pemantauan Ibu</span></button>
               <button class="menu-item" data-slide="charts"><i class="fa-solid fa-chart-line"></i><span>Grafik Perkembangan</span></button>
-              <button class="menu-item" data-slide="risk"><i class="fa-solid fa-triangle-exclamation"></i><span>Deteksi Risiko</span></button>
+              <button class="menu-item" data-slide="mother-history"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Pemeriksaan</span></button>
             </div>
           </div>
+          <div class="dashboard-highlight">
+            <div><i class="fa-solid fa-heart-pulse"></i><span>Pantau kondisi Anda</span><strong>Lapor ke bidan secara berkala</strong></div>
+            <button class="btn" data-slide="checkups">Ajukan Pemeriksaan</button>
+          </div>
+        </section>
+
+        <section id="mother-report" class="slide">
+          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Laporan Ibu Hamil</h2><p>Ringkasan kondisi dan kemajuan kehamilan Anda</p></div>
+          <div id="mother-report-content" class="report-grid">
+            <div class="card report-loading">Memuat laporan kehamilan...</div>
+          </div>
+        </section>
+
+        <section id="mother-monitoring" class="slide">
+          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Pemantauan Ibu Hamil</h2><p>Catat kondisi harian dan kirim pemantauan ke bidan</p></div>
+          <form id="mother-monitoring-form" class="card">
+            <h3>Catatan Pemantauan</h3>
+            <div class="row">
+              <label>Tanggal<input name="monitoring_date" type="date" required></label>
+              <label>Berat Badan (kg)<input name="weight" type="number" step="0.1" min="1"></label>
+            </div>
+            <div class="row">
+              <label>Tensi Darah<input name="blood_pressure" placeholder="120/80"></label>
+              <label>Gerakan Janin<select name="fetus_movement"><option>Aktif (&gt;10x/hari)</option><option>Kurang</option><option>Tidak Terasa</option></select></label>
+            </div>
+            <label>Keluhan atau Perubahan Kondisi<textarea name="complaints" rows="3" placeholder="Contoh: pusing ringan, nyeri, atau perubahan gerakan janin" required></textarea></label>
+            <button class="btn" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim Pemantauan ke Bidan</button>
+          </form>
+          <div class="card monitoring-tip"><i class="fa-solid fa-lightbulb"></i><div><strong>Catatan penting</strong><p>Jika mengalami perdarahan, nyeri hebat, atau gerakan janin tidak terasa, segera hubungi tenaga kesehatan.</p></div></div>
+        </section>
+
+        <section id="mother-history" class="slide">
+          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Riwayat Ibu Hamil</h2><p>Riwayat pemantauan, pemeriksaan, dan tindak lanjut</p></div>
+          <div class="card"><div id="mother-history-content">Memuat riwayat...</div></div>
         </section>
 
         <section id="profile" class="slide">
@@ -206,9 +248,13 @@
         </section>
 
         <section id="checkups" class="slide">
-          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Pemeriksaan Bulanan</h2></div>
+          <div class="header"><button class="btn-back" data-slide="dashboard">Kembali</button><h2>Ajukan Pemeriksaan</h2><p>Pilih kebutuhan pemeriksaan atau pemantauan untuk disampaikan kepada bidan</p></div>
           <form id="checkup-form" class="card">
-            <h3>Data Pemeriksaan</h3>
+            <h3>Pengajuan Pemeriksaan & Pemantauan</h3>
+            <div class="row">
+              <label>Jenis Pengajuan<select name="request_type" required><option>Pemeriksaan ANC</option><option>Pemantauan rutin</option><option>Konsultasi keluhan</option><option>Pemeriksaan darurat</option></select></label>
+              <label>Tanggal yang Diinginkan<input name="request_date" type="date" required></label>
+            </div>
             <div class="row">
               <label>Berat Badan (kg)<input name="weight" type="number" step="0.1"></label>
               <label>Tensi<input name="blood_pressure" placeholder="120/80"></label>
@@ -229,11 +275,11 @@
               <label>Edema<select name="edema"><option>Tidak Ada</option><option>Ringan (Kaki/Tangan)</option><option>Parah (Wajah/Seluruh)</option></select></label>
               <label>Rutin Vitamin<select name="vitamins"><option>Ya</option><option>Tidak</option></select></label>
             </div>
-            <label>Keluhan<textarea name="complaints" rows="2"></textarea></label>
-            <label>Penanganan<textarea name="treatment" rows="2"></textarea></label>
-            <button class="btn" type="submit">Simpan Pemeriksaan</button>
+            <label>Keluhan<textarea name="complaints" rows="2" required></textarea></label>
+            <label>Catatan untuk Bidan<textarea name="treatment" rows="2" placeholder="Contoh: waktu konsultasi yang diharapkan"></textarea></label>
+            <button class="btn" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan ke Bidan</button>
           </form>
-          <div class="card"><h3>Riwayat Pemeriksaan</h3><div id="checkup-history"></div></div>
+          <div class="card"><h3>Pengajuan & Riwayat Pemeriksaan</h3><div id="checkup-history"></div></div>
         </section>
 
         <section id="charts" class="slide">
